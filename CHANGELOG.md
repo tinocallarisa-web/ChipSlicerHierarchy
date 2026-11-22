@@ -2,6 +2,43 @@
 
 All notable changes to Chip Slicer Hierarchy are documented here.
 
+## [1.4.0.0] - 2026-11-22
+
+### Added
+
+- **Selections at different levels filter together.** Select a whole branch and a part of another one — all of Spain
+  plus Auvergne in France — and the report shows exactly that. Until 1.3 only the deepest level was used, so Spain was
+  dropped. Drilling down still narrows: Spain and then Catalonia filters Catalonia only.
+- **Report theme template**, now the default: chips, value badges, the search box and the clear button take the report
+  theme's colours, the first data colour as the accent.
+- **Six collection styles (Pro)**: Boardroom, Ledger, Editorial, Signal, Aurora and Terrace, the same looks as the
+  other visuals of the TCViz collection. Without a licence they are drawn under the "Pro preview" watermark while you
+  edit; reading view shows Report theme.
+- **Accessibility card**: *High contrast* (*Automatic* follows Windows; *On* draws black on white), **focus colour**
+  and **focus width** (1–6 px), and **minimum text size** (6–24, default 8). If the text no longer fits, the chip grows.
+- **Conditional formatting (fx)** on the chip colours of each level: inactive and active background and text. Power BI
+  resolves the rule per row; a chip takes the rule's colour when all its rows give the same one — every chip of the
+  last level, and a parent when its children agree. With a background rule and no text rule, the text switches to black
+  or white if it could not be read.
+- **Force selection**: the slicer always keeps a value selected. With nothing selected it selects the default values, or
+  else the first one; the "All" chip and the clear button are hidden, and the last selected value cannot be removed.
+
+### Changed
+
+- **Text and chips shrink with a short slicer**: when the box is too low for the search box or drop-down bar and one
+  row of chips, text, chips and padding shrink just enough (down to 60 %, never below 8 px or the minimum text size).
+  With room to spare, the chosen sizes are used.
+- A selected chip with a selected child is drawn as *parent of the selection*: it filters through its child, not as a
+  whole branch. Screen readers announce it as partly selected.
+- **The default template is now Report theme.** Reports that never chose a template change look after the update;
+  choose Classic to keep the earlier look. Colours set by hand are kept.
+- "Show setup tips" is now **Setup guide**, as in the rest of the collection; it offers Report theme, Classic and the
+  six collection styles.
+- The "Pro preview" watermark is the common one of the TCViz collection.
+- High contrast wins over fx rules and templates.
+
+---
+
 ## [1.3.0.0] - 2026-10-22
 
 ### Added

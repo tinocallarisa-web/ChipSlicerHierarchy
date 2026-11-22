@@ -1,5 +1,5 @@
 =========================================================
-CHIP SLICER HIERARCHY — YouTube Description (v1.3.0.0)
+CHIP SLICER HIERARCHY — YouTube Description (v1.4.0.0)
 Video: https://www.youtube.com/watch?v=hgMz9ef160U
 =========================================================
 
@@ -17,7 +17,8 @@ Alternatives (not used):
 
 Chip Slicer Hierarchy is a chip slicer for Power BI that drills down. Drop up to three
 fields into one well and the field order becomes the hierarchy: click a chip to filter,
-open it to see the level below. The filter applies to the deepest level you selected.
+open it to see the level below. Picks at different levels add up: all of Spain plus one
+region of France filters exactly that.
 
 One visual instead of three linked slicers.
 
@@ -26,7 +27,8 @@ WHAT IT DOES
 • Click a chip to filter; the arrow opens a level without filtering
 • Multi-select, leaf-only selection and auto-collapse of sibling branches
 • Default selection by values (e.g. "Spain, France"), applied when the page opens
-• Six style templates: Classic, Outline, Soft, Square, One colour, Dark
+• Report theme by default, six more templates, colours per level with conditional formatting
+• Force selection, an Accessibility card and text that shrinks to fit a short slicer
 • An image per chip and a value badge with the measure's own format
 • Round ✕ to clear, an "All" chip, on-object formatting
 • Sync slicers, bookmarks, edit interactions and cross-highlighting
@@ -34,14 +36,14 @@ WHAT IT DOES
 • 12 languages
 
 FREE AND PRO
-The slicer is complete without a licence. Pro adds three features.
+The slicer is complete without a licence. Pro adds four features.
 
 Free:
 • Up to three levels and 2,000 rows
 • Images, value badges, tooltips
-• Multi-select, leaf-only selection, default selection, ✕ and All
-• Six templates, colours per level, on-object formatting
-• Keyboard, 12 languages, sync slicers and bookmarks
+• Multi-select, leaf-only selection, force and default selection, ✕ and All
+• Report theme and six templates, colours per level with fx, on-object formatting
+• Accessibility card, keyboard, 12 languages, sync slicers and bookmarks
 
 Pro:
 • Search box — finds chips at every level as you type, marks the matching text and
@@ -50,6 +52,7 @@ Pro:
   compared with its siblings
 • Drop-down mode — the hierarchy folds into a bar that shows the selection and opens the
   tree on click
+• Six collection styles — Boardroom, Ledger, Editorial, Signal, Aurora, Terrace
 
 Without a licence you can try them while editing: they are drawn working under a
 "Pro preview" watermark, and Power BI shows its own notice with the link to obtain a

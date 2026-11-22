@@ -1,4 +1,4 @@
-# Chip Slicer Hierarchy — ficha de AppSource (1.3.0.0, 22-10-2026)
+# Chip Slicer Hierarchy — ficha de AppSource (1.4.0.0, 22-11-2026)
 
 Texto para pegar en Partner Center → oferta Chip Slicer Hierarchy → Offer listing. **Editar este fichero no cambia la
 oferta:** cada campo hay que pegarlo a mano en la consola.
@@ -22,17 +22,23 @@ Chip Slicer Hierarchy puts the whole hierarchy in one visual, as chips. Click a 
 regions next to it; the path to whatever is selected stays highlighted, so the reader always knows where they are.
 The field order in the Categories well is the hierarchy: adding a level is adding a field.
 
+And it filters the way people think: pick all of Spain and just one region of France, and the report shows exactly
+that. Drill down inside a branch and it narrows; select across branches and levels and they add up.
+
 WHAT YOU GET (FREE)
 • Up to three levels, single or multi-select, and leaf-only selection when parent levels are for navigation only
+• Selections at different levels filter together, as one standard Power BI filter
+• Force selection, so pages that make no sense unfiltered always keep a value
 • Expand and collapse, with optional auto-collapse of sibling branches
-• Colours per level for inactive, active and the ancestors of the selection
+• Colours per level for inactive, active and the ancestors of the selection, with conditional formatting (fx)
 • A measure on each chip, in the model's own format (dynamic format strings included)
 • Optional image on each chip, from images embedded in your model
 • Clear button (✕) and an "All" chip
 • Default selection: the first value, or the values you type ("Spain, France")
-• Six style templates — Classic, Outline, Soft, Square, One colour, Dark
-• On-object formatting, keyboard navigation (arrows, Right opens a level, Left closes it), screen readers and
-  high-contrast themes
+• Report theme template (the default) plus Classic, Outline, Soft, Square, One colour and Dark
+• Accessibility card: high contrast on demand, focus colour and width, minimum text size; text shrinks to fit a
+  short slicer instead of being cut
+• On-object formatting, keyboard navigation (arrows, Right opens a level, Left closes it) and screen readers
 • 12 languages: English, Spanish, Portuguese, French, German, Italian, Dutch, Polish, Japanese, Chinese, Korean
 
 PRO
@@ -40,9 +46,11 @@ PRO
   crowded pages
 • Search across every level, with the matches marked and counted
 • Colour chips by value, scaled level by level so a child is compared with its siblings
+• Six collection styles — Boardroom, Ledger, Editorial, Signal, Aurora, Terrace — the same looks as the other TCViz
+  visuals, so a page built with them looks like one piece
 
 SEE PRO ON YOUR OWN DATA BEFORE YOU BUY
-While you edit, the setup tips have a "Try Pro" button for each feature. Without a licence it is drawn working, under
+While you edit, the setup guide has a "Try Pro" button for each feature and a button for each style. Without a licence it is drawn working, under
 a "Pro preview" watermark that names it: your own hierarchy, not a screenshot of someone else's. Power BI shows its
 own notice with the link to get a licence. Reading view shows the free slicer, so a published report never uses a
 feature nobody paid for.
@@ -64,10 +72,10 @@ GETTING STARTED
 Documentation, FAQ and use cases: https://tinocallarisa-web.github.io/ChipSlicerHierarchy/support.html
 Support: support@tcviz.com — a person answers.
 
-WHAT'S NEW IN 1.3
-Drop-down mode (Pro), style templates, setup tips with "Try Pro", default selection by values, model format for the
-values, on-object formatting, full keyboard navigation, 12 languages and a new clear button. Saved reports look the
-same.
+WHAT'S NEW IN 1.4
+Selections at different levels filter together. Report theme template (now the default), six collection styles
+(Pro), Accessibility card, conditional formatting on chip colours, force selection, and text that shrinks with a
+short slicer. Saved reports keep their settings; choose Classic for the earlier look.
 ```
 
 ## Palabras clave (3)
@@ -85,7 +93,8 @@ URL canónica `https://www.youtube.com/watch?v=<id>`. Vídeo de la 1.3:
 ## Imágenes
 
 - Logo 300×300: `assets/icon_300x300.png` (icono nuevo de la serie)
-- Capturas 1366×768: `assets/Screenshot_1.png`, `assets/Screenshot_3.png` y `assets/chip-slicer-hierarchy-infographic.png` (fuente `docs/infographic.html`)
+- Capturas 1366×768 (1.4): `assets/infographic.png` (fuente `docs/infographic.html`), `assets/Screenshot_1.png`,
+  `assets/Screenshot_2.png`, `assets/Screenshot_3.png` (generadas con `tools/simulador/imagenes.py`)
 
 ## URLs
 

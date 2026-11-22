@@ -1,10 +1,10 @@
 # Chip Slicer Hierarchy — custom visual de Power BI
 
-**de [TCViz](https://tcviz.com)** · versión **1.3.0.0** · Free + Pro (plan `chipslicer-hierarchy-pro`)
+**de [TCViz](https://tcviz.com)** · versión **1.4.0.0** · Free + Pro (plan `chipslicer-hierarchy-pro`)
 
 Segmentador de chips con hasta tres niveles. Los campos van en un solo pozo (*Categories*)
 y su orden es la jerarquía: clic en un chip para filtrar, flecha para abrir sus hijos.
-El filtro se aplica al nivel más profundo con selección.
+Filtra cada chip seleccionado con toda su rama, salvo que haya un hijo suyo seleccionado: entonces manda el hijo (bajar por la jerarquía). Si los chips que filtran están en niveles distintos, el filtro es de tuplas sobre las columnas de los niveles.
 
 - Documentación y FAQ: https://tinocallarisa-web.github.io/ChipSlicerHierarchy/support.html
 - Ficha: https://tcviz.com/product/chip-slicer-hierarchy/
@@ -15,12 +15,14 @@ El filtro se aplica al nivel más profundo con selección.
 
 - **Free**: 3 niveles y 2.000 filas, imágenes (solo `data:image/…;base64`), insignia de valor
   (Model format / Compact / Number / Currency / Percentage), tooltips, selección múltiple,
-  solo hojas, selección por defecto (None / First value / These values), botón ✕, chip
-  "All", 6 plantillas de estilo, colores por nivel, on-object, teclado, 12 idiomas.
-- **Pro**: buscador, color por valor (normalizado por nivel) y modo desplegable.
+  solo hojas, forzar selección, selección por defecto (None / First value / These values),
+  botón ✕, chip "All", Report theme (por defecto) y 6 plantillas más, colores por nivel con fx,
+  tarjeta Accessibility, texto que encoge en un slicer bajo, on-object, teclado, 12 idiomas.
+- **Pro**: buscador, color por valor (normalizado por nivel), modo desplegable y los seis
+  estilos de la colección (Boardroom, Ledger, Editorial, Signal, Aurora, Terrace).
 - **Vista previa Pro**: sin licencia y solo editando, lo Pro se dibuja con la marca
   "Pro preview" y Power BI muestra su aviso y la barra Upgrade. En lectura, y donde no se
-  puede leer la licencia (Publish to Web, embed, export), se ve la versión gratuita sin marca.
+  puede leer la licencia (Publish to Web, embed, export), se ve la versión gratuita sin marca (un estilo de la colección se pinta con Report theme).
 
 ## Compilar
 
@@ -30,6 +32,8 @@ npm start                  # servidor de desarrollo
 npm run build              # paquete .pbiviz en dist/
 node build-test.js         # build de prueba con Pro forzado (guid ..._test)
 node build-test.js --free  # build de prueba gratuita (guid ..._testfree)
+python tools/simulador/harness.py   # simulador (Playwright) sobre la última build de prueba
+python tools/i18n.py       # 12 idiomas: stringResources y src/strings.ts
 ```
 
 ## Estructura

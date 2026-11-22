@@ -1,7 +1,21 @@
-# Chip Slicer Hierarchy — Tips & Hints (v1.3.0.0)
+# Chip Slicer Hierarchy — Tips & Hints (v1.4.0.0)
 
 Paste into the "Tips & Hints" page of the sample `.pbix`.
 See `TIPS-AND-HINTS-PLAIN.txt` for a version safe to paste into a Power BI text box.
+
+## What's New in 1.4.0.0
+
+- **Selections at different levels filter together** — all of Spain plus Auvergne in France shows exactly that.
+  Drilling down still narrows: Spain and then Catalonia is Catalonia only.
+- **Report theme** — the new default template: the slicer takes your report theme's colours.
+- **Six collection styles (Pro)** — Boardroom, Ledger, Editorial, Signal, Aurora, Terrace: the looks of the other TCViz visuals.
+- **Accessibility card** — high contrast without the Windows theme, focus colour and width, minimum text size.
+- **Conditional formatting (fx)** on the chip colours of each level.
+- **Force selection** — the slicer always keeps a value selected.
+- **Text that shrinks** with a short slicer, so one row of chips always fits.
+
+**Updating from 1.3:** a slicer that never chose a template now uses Report theme; choose Classic to keep the earlier
+look. Colours you set by hand are kept.
 
 ## Getting Started
 
@@ -12,8 +26,8 @@ See `TIPS-AND-HINTS-PLAIN.txt` for a version safe to paste into a Power BI text 
 4. Click the arrow on a chip (▼) to open a level without filtering.
 5. Format → **Style template** changes the look of the three levels in one click.
 
-While you edit, a tips bar at the bottom offers the templates and "Try Pro" buttons. Close
-it with ✕; it comes back from Format → Style template → Show setup tips.
+While you edit, the setup guide at the bottom offers the templates and "Try Pro" buttons.
+Close it with ✕; it comes back from Format → Style template → Setup guide.
 
 ## Field Wells
 
@@ -38,26 +52,31 @@ All of these are free.
 - **Clear button ✕** — next to the search box or the drop-down bar, otherwise top-right.
   Shown only when something is selected.
 - **All chip** — clears the selection; its text can be changed.
+- **Force selection** — the slicer always keeps a value: with nothing selected it selects the
+  default values, or the first one. The All chip and the ✕ are hidden.
 - **Default selection** — None, First value (the first Level 1 chip) or These values, e.g.
   `Spain, France`, matched at any level. Applied when the slicer opens with nothing
   selected; if the reader clears it, it stays clear until the page is opened again.
 
-**The filter uses the deepest level with a selection.** Select Europe and then Spain, and
-the page is filtered by Spain.
+**Which chips filter?** Each selected chip filters its whole branch, unless something inside
+it is selected too — then the inner chip wins (drilling down). Spain → all of Spain. Spain,
+then Catalonia → Catalonia only. Spain and Auvergne (France) → all of Spain plus Auvergne.
+A selected chip that is narrowed by a child is drawn as a parent of the selection.
 
 The selection is a Power BI filter: sync slicers, bookmarks and edit interactions work as
 with any slicer.
 
 ## Style Templates
 
-Classic (default, the look of earlier versions) · Outline · Soft · Square · One colour ·
-Dark. A template fills in only what you have not changed yourself; picking one replaces
-the colours it defines.
+Report theme (the default: your report theme's colours) · Classic (the look of earlier
+versions) · Outline · Soft · Square · One colour · Dark. Pro: Boardroom · Ledger · Editorial ·
+Signal · Aurora · Terrace, the six looks of the TCViz collection. A template fills in only
+what you have not changed yourself; picking one replaces the colours it defines.
 
 ## Format Pane
 
-- **Style template** — template, show setup tips
-- **Chip Style** — layout, multi-select, leaf-only, hide blanks, default selection and
+- **Style template** — template, setup guide
+- **Chip Style** — layout, multi-select, force selection, leaf-only, hide blanks, default selection and
   values, chip height / radius / font / font size / gap / padding, "All" button
 - **Drop-down (Pro)** — drop-down mode, label
 - **Search (Pro)** — search box, highlight matches, result count, placeholder, colours
@@ -66,29 +85,33 @@ the colours it defines.
   Compact is the default), colours, size, show in tooltip
 - **Value Heatmap (Pro)** — colour chips by value, low and high colours
 - **Hierarchy** — indent per level, expand icon, auto-collapse siblings, reset button
-- **Level 1 / 2 / 3 Colors** — inactive, active and (levels 1 and 2) parent-of-selection colours
+- **Level 1 / 2 / 3 Colors** — inactive, active and (levels 1 and 2) parent-of-selection colours;
+  fx on inactive and active background and text
+- **Accessibility** — high contrast (Automatic / On), focus colour and width, minimum text size
 
 With *Format* on, click a chip, a badge, the ✕, the search box or the drop-down bar to
 format it in place.
 
 ## Free and Pro
 
-The slicer is complete without a licence. Pro adds three features.
+The slicer is complete without a licence. Pro adds four features.
 
 | Feature | Free | Pro |
 |---|---|---|
 | Up to 3 levels, 2,000 rows | Yes | Yes |
 | Images, value badges, tooltips | Yes | Yes |
-| Multi-select, leaf-only, default selection, ✕ and All | Yes | Yes |
-| Six templates, per-level colours, on-object formatting | Yes | Yes |
-| Keyboard, 12 languages, sync slicers, bookmarks | Yes | Yes |
+| Multi-select, leaf-only, force and default selection, ✕ and All | Yes | Yes |
+| Selections at different levels filter together | Yes | Yes |
+| Report theme and six more templates, per-level colours with fx | Yes | Yes |
+| Accessibility card, keyboard, 12 languages, sync slicers, bookmarks | Yes | Yes |
 | **Search box**, matches marked and counted | No | **Yes** |
 | **Colour by value**, scaled per level | No | **Yes** |
 | **Drop-down mode** | No | **Yes** |
+| **Collection styles** (Boardroom, Ledger, Editorial, Signal, Aurora, Terrace) | No | **Yes** |
 
 **Pro preview:** without a licence, while you edit, a Pro feature you turn on is drawn
 working under a "Pro preview" watermark, and Power BI shows its licence banner and an
-Upgrade bar. Readers see the free chips. Where licences cannot be read (Publish to Web,
+Upgrade bar. Readers see the free chips (a collection style is drawn with Report theme). Where licences cannot be read (Publish to Web,
 embedding, export) the free result is drawn, with no watermark.
 
 ## The Pro Features
@@ -103,6 +126,22 @@ embedding, export) the free result is drawn, with no watermark.
   one click opens the tree below it. Escape closes it, and with multi-select off a click on
   a last-level chip closes it too. **The list opens inside the visual's own area**, so make
   the visual as tall as the open list should be.
+- **Collection styles** — the same six looks as KPI Card, Histogram and Chip Slicer, so a
+  page built with them looks consistent. They colour the chips, badges, search box and ✕.
+
+## Conditional Formatting (fx)
+
+Each Level Colors card has fx on inactive and active background and text. Power BI resolves
+the rule for each row of the slicer (one combination of the levels), so a chip of the last
+level takes its own colour, and a parent takes it only when all its rows agree. Active
+colours show on selected chips only. Colour by value (Pro) and high contrast win over rules.
+
+## Accessibility
+
+- **High contrast** — Automatic follows Windows; On draws black on white for everyone.
+- **Focus colour and width** — the ring that shows the keyboard position.
+- **Minimum text size** — no text goes below it; chips grow taller if needed.
+- **Short slicers** — text and chips shrink just enough for one row (down to 60 %).
 
 ## Keyboard
 
@@ -185,6 +224,9 @@ requests or Base64 encoding.
 ## Tips & Best Practices
 
 - Keep Level 1 labels short — long labels make the chips wrap on narrow visuals.
+- A one-line slicer in a header band: make it low; text and chips shrink to fit.
+- Force selection for pages that make no sense unfiltered (one country at a time).
+- With dark report themes, Report theme follows the theme; Dark or Aurora (Pro) are fixed alternatives.
 - Use the vertical layout for tall, narrow sidebars.
 - Turn on "Hide blank values" if your hierarchy has blanks.
 - Use the Compact badge format (K / M / B) for large numbers, or Model format to match the measure.
@@ -204,7 +246,10 @@ requests or Base64 encoding.
 
 - **Chips do not filter other visuals** — check Format → Edit interactions, and that the
   fields are related to the tables of the other visuals.
-- **Only the child filters** — by design: the deepest level with a selection is the filter.
+- **Only the child filters** — by design: selecting inside a chip narrows it. Unselect the
+  child to filter the whole parent.
+- **The slicer changed colour after updating** — it uses Report theme now; choose Classic for the earlier look.
+- **Cannot clear the slicer** — Force selection is on (Chip Style).
 - **A level does not appear** — at most three fields; open the parent chip; with "Hide
   blank values" on, a path stops at a blank.
 - **Images do not show** — the column must hold a `data:image/…;base64,…` value.

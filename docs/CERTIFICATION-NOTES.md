@@ -1,39 +1,41 @@
-# Certification notes — Chip Slicer Hierarchy 1.3.0.0
+# Certification notes — Chip Slicer Hierarchy 1.4.0.0
+
+The block below is what is pasted into Partner Center (`CERTIFICATION-NOTES-SHORT.txt`, 2,448 characters counting
+CRLF; the field holds 2,500 and is cleared on every resubmission).
 
 ```
-Chip Slicer Hierarchy 1.3.0.0 - GUID chipSlicerHierarchy
+Chip Slicer Hierarchy 1.4.0.0 - GUID chipSlicerHierarchy
 Repo, branch certification: https://github.com/tinocallarisa-web/ChipSlicerHierarchy/tree/certification
 Docs: https://tinocallarisa-web.github.io/ChipSlicerHierarchy/support.html (+privacy, terms, changelog)
 Video: https://www.youtube.com/watch?v=hgMz9ef160U
 
 WHY THIS SUBMISSION
-Replaces 1.2.0.0. Same objects/properties (saved reports unchanged); new ones added.
-New Pro feature: drop-down mode. Style templates, setup tips, default selection by
-values, model format, on-object formatting, keyboard, 12 languages, filter target from
-the column expression (tables with a dot, hierarchy levels). API 5.11.1.
+Replaces 1.3.0.0. Same objects/properties; new ones added. Selections at different
+levels filter together (tuple filter; one level = basic filter as before). Report theme
+(default), six collection styles (new Pro feature), Accessibility card, fx on chip
+colours, force selection, text that shrinks in a short slicer.
 
 PRO PREVIEW
-Without a licence, IN EDIT MODE ONLY, Pro features (search, colour by value, drop-down)
-render under a "Pro preview" watermark. Intentional. Reading view, before the licence
-resolves and where licences cannot be read (Publish to Web, embed, export): free result,
-no watermark.
+Without a licence, IN EDIT MODE ONLY, Pro features (search, colour by value, drop-down,
+collection styles) render under a "Pro preview" watermark. Intentional. Reading view,
+before the licence resolves and where licences cannot be read: free result, no watermark.
 
 TESTING - FREE (no plan)
-1. Sample .pbix: Categories with 3 fields. Click a chip: the page filters. Right arrow
-or the expand icon opens a level. The X button clears.
-2. Edit mode: tips bar at the bottom. "Try Pro > Drop-down": watermark + Power BI banner,
-Upgrade bar ~10 s later. Reading view: free chips. Turn it off: notices clear.
-3. Format > Style template > Outline: colours change. Format mode: click a chip.
-4. Bookmarks and sync slicers restore the selection. Keyboard: Tab in, arrows, Enter,
-Esc, Shift+F10. allowInteractions false: no filter change.
+1. Sample .pbix: click Spain, then a region of France: the table shows all of Spain plus
+that region. Spain then Catalonia: Catalonia only. Bookmark and sync slicers restore it.
+2. Edit mode: setup guide at the bottom. "Boardroom (Pro)": watermark + Power BI banner,
+Upgrade bar ~10 s later. Reading view: Report theme, no watermark.
+3. Accessibility > High contrast On: black on white. Chip Style > Force selection: a
+value always stays selected. fx: Level 3 Colors > Inactive background.
+4. Keyboard: Tab in, arrows, Enter, Esc, Shift+F10. allowInteractions false: no filter.
 
 TESTING - PRO (plan "chipslicer-hierarchy-pro")
-Drop-down, search and colour by value: no watermark, no notice.
+Search, colour by value, drop-down and collection styles: no watermark, no notice.
 
 PERSISTPROPERTIES
-Only on a click in the tips bar (template, Try Pro, close) and once when the template
-is changed in the format pane (clears the settings it defines). Never in the selection
-callback.
+Only on a click in the setup guide and once when the template is changed in the format
+pane. Never in the selection callback. Force selection and default selection apply a
+filter (applyJsonFilter), not properties.
 
 PRIVACY
 No network, telemetry, cookies or storage. privileges: []. No innerHTML in src/. Images
@@ -44,9 +46,56 @@ IVisualLicenseManager only. Pro if Service ID ends in ".chipslicer-hierarchy-pro
 state Active or Warning. Never blocks render; failure = Free. No own licensing UI.
 
 RENDERING EVENTS 1:1
-One renderingStarted and one Finished/Failed per update(). Repaints from clicks and
-the bookmark callback raise none.
+One renderingStarted and one Finished/Failed per update(); click repaints raise none.
+Full notes: docs/CERTIFICATION-NOTES.md
 ```
+
+## Capabilities changes in 1.4
+
+- objects: `chipSettings.forceSelection`; `style.template` gains `report` (the new default) and the six collection
+  styles (`boardroom`, `ledger`, `editorial`, `signal`, `aurora`, `terrace`); new `accessibility` (highContrast,
+  focusColor, focusWidth, minTextSize). `defaultBg`, `defaultText`, `activeBg` and `activeText` of `level1Colors`,
+  `level2Colors` and `level3Colors` declare a `rule` (input role `values`, selector `categories`) for conditional
+  formatting. Every 1.3 object and property is kept with its name; fixed colours stay saved at the general level
+  (`altConstantSelector` null), so reports made with 1.3 keep their colours.
+- Unchanged: `privileges: []`, `supportsSynchronizingFilterState`, `supportsHighlight`, `supportsKeyboardFocus`,
+  `supportsMultiVisualSelection`, `supportsLandingPage`, `supportsOnObjectFormatting`, data roles and mapping.
+
+## Filter
+
+The chips that filter are the selected chips with no selected descendant (a chip selected inside another narrows it).
+
+- All on one level: `BasicFilter` "In" on that column, exactly as in 1.3, so bookmarks and sync slicers saved with
+  1.3 are read the same.
+- On different levels: `TupleFilter` (filterType 6, operator "In") on the columns of levels 1..n, one tuple per data
+  path that falls inside one of the chips. Verified in Power BI Desktop with bookmarks and sync slicers.
+- Targets from the column expression (`{table, column}` or `{table, hierarchy, hierarchyLevel}`); values with their
+  original types (dates as ISO).
+- Restore: a basic filter marks the chips of its level; a tuple filter marks the highest chip whose whole branch is
+  covered. External changes are detected by comparing the filter Power BI holds with the one the current selection
+  would build, so the echo of our own filter and a drill-down never reset the chips.
+
+## Force selection and default selection
+
+With Force selection on and nothing selected (new report, bookmark without a selection, value gone from the data),
+`update()` selects the default values, or the first selectable chip, and applies the filter with `applyJsonFilter`.
+Only when interactions are allowed and not in format mode. Nothing is persisted for it. The last selected chip cannot
+be unselected; the All chip and the clear button are hidden.
+
+## Conditional formatting
+
+Power BI resolves the rule per row of the categorical view (one combination of the levels) and returns the colours in
+`categories[].objects[i]`. A chip takes a rule colour only when every row under it returns the same one; otherwise it
+keeps the fixed colour. High contrast wins over rules and templates.
+
+## Build
+
+powerbi-visuals-tools 7.2.1, API 5.11.1, ESLint 10 + eslint-plugin-powerbi-visuals (recommended), clean.
+`npm audit`: 0. Playwright simulator (`tools/simulador/harness.py`) passes on the `_test` and `_testfree` builds.
+
+---
+
+# History (1.3.0.0 notes)
 
 ## Capabilities changes in 1.3
 
@@ -68,11 +117,6 @@ behaviour.
 
 BasicFilter "In" on the deepest selected level. Target from the column expression
 (`{table, column}` or `{table, hierarchy, hierarchyLevel}`), values with their original types (dates as ISO).
-
-## Build
-
-powerbi-visuals-tools 7.2.1, API 5.11.1, TypeScript 5.9, ESLint 10 + eslint-plugin-powerbi-visuals (recommended),
-clean. `npm audit --omit=dev`: 0.
 
 ---
 
