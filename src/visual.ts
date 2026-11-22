@@ -119,8 +119,11 @@ interface HierarchyNode {
     fx: Record<string, string>;
     /** Ya ha pasado alguna fila (para la unanimidad de fx). */
     fxVisto: boolean;
-    /** Primera fila del chip: su camino da la identidad del tooltip (páginas de tooltip filtradas al chip). */
+    /** Primera fila del chip (su camino da el formato y el fx). */
     fila: number;
+    /** Todas las filas que pasan por el chip: una identidad por fila en el tooltip, para que la página de
+     *  tooltip se filtre al chip entero (España con todas sus regiones), no solo a su primera fila. */
+    filas: number[];
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -228,7 +231,7 @@ class HierarchyManager {
                         // esta resaltada.
                         inHighlight: false,
                         measureValue: null, formatString: measureFormats?.[i], tooltipFields: [],
-                        fx: {}, fxVisto: false, fila: i
+                        fx: {}, fxVisto: false, fila: i, filas: []
                     };
                     this.nodeMap.set(key, node);
                     if (parentNode) {
@@ -242,6 +245,7 @@ class HierarchyManager {
                 // filas que pasan por el: asi un padre sigue encendido cuando solo
                 // uno de sus hijos entra en la seleccion de otro visual.
                 if (filaResaltada) node.inHighlight = true;
+                node.filas.push(i);
 
                 // fx: la regla se evalúa por fila. Un chip toma el color solo si todas sus filas dan el mismo; en el último
                 // nivel cada chip suele ser una fila, y un padre lo toma cuando sus hijos coinciden.
@@ -1815,10 +1819,12 @@ export class Visual implements IVisual {
      */
     private identidadTooltip(node: HierarchyNode): powerbi.visuals.ISelectionId[] {
         try {
+            // En un dataView categórico con varias columnas, la identidad de una fila es la de su camino completo
+            // (España › Cataluña › Barcelona). Un chip padre pasa todas sus filas; la página de tooltip se filtra a su unión.
             const cols = this.hierarchyManager.levelCols;
-            let b = this.host.createSelectionIdBuilder();
-            for (let l = 0; l < node.level && l < cols.length; l++) b = b.withCategory(cols[l], node.fila);
-            return [b.createSelectionId()];
+            const col = cols[Math.min(node.level, cols.length) - 1];
+            if (!col) return [];
+            return node.filas.map(f => this.host.createSelectionIdBuilder().withCategory(col, f).createSelectionId());
         } catch { return []; }
     }
 

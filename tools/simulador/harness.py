@@ -31,7 +31,7 @@ window.powerbi = { visuals: { plugins: {} }, extensibility: {}, FilterAction: { 
   createSelectionIdBuilder(){ const k=[]; return { withCategory(c,i){ k.push(c.source.queryName+'='+c.values[i]); return this; },
      withMeasure(){ return this; }, withSeries(){ return this; }, createSelectionId(){ const key=k.join('|'); return { key, getKey(){return key;}, equals(o){return o&&o.key===key;} }; } }; },
   createLocalizationManager(){ return { getDisplayName(k){ return k; } }; },
-  tooltipService: { enabled(){ return true; }, show(o){ window.__tip = o; }, move(o){}, hide(){} },
+  tooltipService: { enabled(){ return true; }, show(o){ window.__tip = o; }, move(o){ window.__tipMove = o; }, hide(){} },
   subSelectionService: { subSelect(){}, updateRegionOutlines(){} },
   hostCapabilities: { allowInteractions: true }, locale: window.__locale || 'en-US',
   colorPalette: { isHighContrast: !!window.__sysHC, foreground:{value: window.__sysHC ? '#FFFF00' : '#252423'}, background:{value: window.__sysHC ? '#000000' : '#FFFFFF'},
@@ -302,7 +302,14 @@ async def main():
         await pg.hover(".csh-chip >> text=France")
         await pg.wait_for_timeout(100)
         ids = await pg.evaluate("() => (window.__tip && window.__tip.identities || []).map(i => i.key)")
-        check("el tooltip de un chip lleva la identidad de su camino (páginas de tooltip)", ids == ["Geo.Country=France"], str(ids))
+        nfr = sum(1 for f in FILAS if f[0] == "France")
+        check("el tooltip de un país lleva una identidad por cada fila que cuelga de él (página de tooltip = país entero)",
+              len(ids) == nfr and nfr > 1 and all(i == "Geo.Country=France" for i in ids), f"{len(ids)} de {nfr}: {ids[:3]}")
+        await pg.mouse.move(5, 5, steps=1)
+        await pg.hover(".csh-chip >> text=France", position={"x": 6, "y": 6})
+        await pg.wait_for_timeout(50)
+        mv = await pg.evaluate("() => (window.__tipMove && window.__tipMove.identities || []).length")
+        check("al mover el ratón el tooltip conserva las identidades (sin clic)", mv == nfr, f"{mv} de {nfr}")
         await pg.close()
 
         print("Guía de configuración")
