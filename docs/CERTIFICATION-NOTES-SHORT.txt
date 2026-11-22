@@ -16,7 +16,7 @@ before the licence resolves and where licences cannot be read: free result, no w
 
 TESTING - FREE (no plan)
 1. Sample .pbix: click Spain, then a region of France: the table shows all of Spain plus
-that region. Spain then Catalonia: Catalonia only. Bookmark and sync slicers restore it.
+that region. Spain then Catalonia: Catalonia only. Bookmarks restore it; sync slicers between copies too.
 2. Edit mode, visual >= 320x170 px: setup guide at the bottom. "Boardroom (Pro)": watermark + Power BI banner,
 Upgrade bar ~10 s later. Reading view: Report theme, no watermark.
 3. Accessibility > High contrast On: black on white. Chip Style > Force selection: a
