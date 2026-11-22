@@ -1826,17 +1826,21 @@ export class Visual implements IVisual {
         // mouseenter fires ONCE per chip entry — do the (relatively) expensive item build
         // and the full show() call here only. mousemove just repositions it: calling show()
         // on every mousemove floods the host bridge and can freeze Power BI Desktop.
+        // move() lleva los mismos datos e identidades que show(): con listas vacías Power BI
+        // descarta la página de tooltip del informe al primer movimiento y solo aparecía al hacer clic.
+        let items: any[] = [], ids: powerbi.visuals.ISelectionId[] = [];
         el.addEventListener("mouseenter", (event: MouseEvent) => {
             if (this.formatMode) return;
+            items = this.buildTooltipItems(node); ids = this.identidadTooltip(node);
             this.host.tooltipService.show({
-                dataItems: this.buildTooltipItems(node), identities: this.identidadTooltip(node),
+                dataItems: items, identities: ids,
                 coordinates: [event.clientX, event.clientY], isTouchEvent: false
             });
         });
         el.addEventListener("mousemove", (event: MouseEvent) => {
             if (this.formatMode) return;
             this.host.tooltipService.move({
-                dataItems: [], identities: [],
+                dataItems: items, identities: ids,
                 coordinates: [event.clientX, event.clientY], isTouchEvent: false
             });
         });
