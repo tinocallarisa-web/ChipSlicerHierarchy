@@ -27,7 +27,7 @@ function esc(s) {
 }
 
 /**
- * Inline: enlaces, negrita y `codigo`.
+ * Inline: enlaces, negrita, cursiva y `codigo`.
  *
  * El codigo va AL FINAL a proposito. Si fuera primero habria que dejar un
  * marcador en el texto y reemplazarlo despues, y un marcador numerico convierte
@@ -39,6 +39,9 @@ function inline(s) {
     out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g,
         '<a href="$2" target="_blank" rel="noopener">$1</a>');
     out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    // Cursiva *texto*, solo fuera del codigo: dentro hay asteriscos de verdad (data:image/*;base64).
+    out = out.split(/(`[^`]+`)/).map((t, i) => i % 2 ? t
+        : t.replace(/(^|[^\w*])\*([^*\s][^*]*?)\*(?![\w*])/g, "$1<em>$2</em>")).join("");
     out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
     return out;
 }

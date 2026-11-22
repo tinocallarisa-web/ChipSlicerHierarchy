@@ -1,6 +1,6 @@
 # Certification notes — Chip Slicer Hierarchy 1.4.0.0
 
-The block below is what is pasted into Partner Center (`CERTIFICATION-NOTES-SHORT.txt`, 2,448 characters counting
+The block below is what is pasted into Partner Center (`CERTIFICATION-NOTES-SHORT.txt`, 2,470 characters counting
 CRLF; the field holds 2,500 and is cleared on every resubmission).
 
 ```
@@ -23,7 +23,7 @@ before the licence resolves and where licences cannot be read: free result, no w
 TESTING - FREE (no plan)
 1. Sample .pbix: click Spain, then a region of France: the table shows all of Spain plus
 that region. Spain then Catalonia: Catalonia only. Bookmark and sync slicers restore it.
-2. Edit mode: setup guide at the bottom. "Boardroom (Pro)": watermark + Power BI banner,
+2. Edit mode, visual >= 320x170 px: setup guide at the bottom. "Boardroom (Pro)": watermark + Power BI banner,
 Upgrade bar ~10 s later. Reading view: Report theme, no watermark.
 3. Accessibility > High contrast On: black on white. Chip Style > Force selection: a
 value always stays selected. fx: Level 3 Colors > Inactive background.
@@ -120,9 +120,7 @@ BasicFilter "In" on the deepest selected level. Target from the column expressio
 
 ---
 
-# History (1.2.0.0 notes)
-
-# History (notes of the previous version)
+# History (1.2.0.0 and earlier)
 
 The short version to paste into Partner Center lives in
 [`CERTIFICATION-NOTES-SHORT.txt`](./CERTIFICATION-NOTES-SHORT.txt), written to fit the
@@ -181,7 +179,7 @@ certification rules are checked. `npm audit` reports 0 vulnerabilities, lint run
 
 ## What changed in 1.1.1.0
 
-A licence fix and nothing else. 1.1.0.0 is published and certified.
+A licence fix and nothing else. 1.1.0.0 is published.
 
 | Problem | Consequence | Fix |
 |---|---|---|
@@ -222,7 +220,7 @@ exists to remove.
 - **Value heatmap.** With a measure in the Values well, each chip is tinted between two
   colours by its value. The scale is normalised per level, so a child is compared with its
   siblings; normalising globally collapses everything below level one to one colour. Chip
-  text switches between dark and light by WCAG relative luminance so the label stays
+  text switches between dark and light by relative luminance so the label stays
   readable at both ends.
 - **Search highlighting and result count.** Matches are marked inside the label and the
   number of results is shown, so an empty hierarchy reads as "no matches" rather than as a
@@ -249,105 +247,13 @@ exists to remove.
 No `innerHTML` anywhere in the visual, and no lint suppression of `no-inner-outer-html`.
 Labels, including the search highlighting, are built with `createElement` and text nodes.
 
-## Repository
+## Repository and public URLs
 
-- Certification branch: `certification` (public, GitHub)
-- https://github.com/tinocallarisa-web/ChipSlicerHierarchy/tree/certification
+- Certification branch: https://github.com/tinocallarisa-web/ChipSlicerHierarchy/tree/certification
+- Support: https://tinocallarisa-web.github.io/ChipSlicerHierarchy/support.html
+- Privacy: https://tinocallarisa-web.github.io/ChipSlicerHierarchy/privacy.html
+- Terms: https://tinocallarisa-web.github.io/ChipSlicerHierarchy/terms.html
+- Video: https://www.youtube.com/watch?v=hgMz9ef160U
 
-## Public URLs
-
-| Page | URL |
-|---|---|
-| Privacy Policy | https://tinocallarisa-web.github.io/ChipSlicerHierarchy/privacy.html |
-| Terms of Use | https://tinocallarisa-web.github.io/ChipSlicerHierarchy/terms.html |
-| Support | https://tinocallarisa-web.github.io/ChipSlicerHierarchy/support.html |
-| Demo video | https://www.youtube.com/watch?v=hgMz9ef160U |
-
-## Licence validation
-
-- The official Power BI `IVisualLicenseManager` API exclusively
-  (`host.licenseManager` / `getAvailableServicePlans()`), via `powerbi-visuals-api` 5.x.
-- No external server, no custom auth, no payment processing performed by the visual.
-- Resolution is asynchronous and never blocks the initial render. The visual renders in
-  Free mode first and re-renders once the licence resolves. Nothing is notified before it
-  resolves, because `isPro` is false at start for a licensed user too.
-- No watermark and no artificial limits in the free tier.
-
-## Data access & privacy
-
-- Reads only the standard categorical `dataView` (Categories, Images, Values, Tooltips
-  roles defined in `capabilities.json`).
-- No `fetch` / `XMLHttpRequest`, no local file access, nothing persisted outside the
-  `.pbix` (formatting settings only, via `persistProperties`).
-- The "Images" role accepts only Base64 data URIs (`data:image/*;base64,...`), validated
-  before assignment to `img.src`. External URLs, `blob:` and every other scheme are
-  rejected at parse time — the visual makes no outbound request.
-
-## Feature summary
-
-### Free
-- Up to three hierarchy levels — the field order in "Categories" is the hierarchy. The
-  limits are identical in both tiers: `categories` is capped at 3 in `capabilities.json`
-  and the data reduction at 2,000 rows. Nothing is reduced for a Free user.
-- Single-select, multi-select and leaf-only selection
-- Expand / collapse, auto-collapse siblings, configurable reset button and 'All' chip
-- Per-level colours (inactive / active / parent-of-selection)
-- Image chips, value badges, tooltips
-- Chip styling: height, radius, font size, gap, padding, horizontal or vertical layout
-- Cross-filtering, cross-highlighting, bookmarks
-- Keyboard activation, context menu, high-contrast support
-
-### Pro
-- **Search (Pro)** — in-visual search across the whole hierarchy, with matches highlighted
-  and a result count
-- **Value Heatmap (Pro)** — each chip coloured by its measure, normalised per level
-
-## Certification requirements checklist
-
-- [x] `renderingStarted` / `renderingFinished` / `renderingFailed` on every `update()` path
-- [x] `supportsSynchronizingFilterState: true` — the visual persists a filter, so this applies
-- [x] `supportsLandingPage`, `supportsKeyboardFocus`, `supportsMultiVisualSelection` set
-- [x] `supportsHighlight: true` — declared and now implemented
-- [x] `privileges: []` present in `capabilities.json`
-- [x] Context menu on empty space and on individual chips
-- [x] Tooltips on every chip, via `host.tooltipService`
-- [x] `host.allowInteractions` checked before selecting
-- [x] Bookmarks restore the selection from the applied filter
-- [x] Privacy Policy and Terms of Use are separate pages, both reachable
-- [x] Support page documents field wells, format pane, tiers and FAQ
-- [x] Sample `.pbix` includes 13+ unique values and a Tips & Hints page
-- [x] Image sanitization: non-`data:` URIs rejected before `img.src`
-- [x] No `innerHTML`, no suppression of `no-inner-outer-html`
-- [x] Version in `pbiviz.json` (1.2.0.0) is above the published 1.1.1.0
-
-### Known gaps, declared openly
-
-- Keyboard support covers Tab focus plus Enter / Space activation. Arrow-key navigation
-  between chips is not implemented, and the support page states this explicitly.
-- No report-tooltip (canvas tooltip page) support; standard tooltips only.
-
-## Testing instructions
-
-### Free tier
-1. Import the visual with no licence assigned.
-2. Add two or more fields to "Categories". The field order defines the hierarchy: 1st =
-   level 1, 2nd = level 2, and so on. Levels are not capped.
-3. Click a chip and confirm it filters the report; confirm multi-select, per-level colours,
-   auto-collapse and the reset button. All of that is free.
-4. Turn on **Search (Pro) → Show search box (Pro)**. The search box does not appear and
-   Power BI raises its own licence notification, with the link to obtain one. The setting
-   stays on.
-5. Bind a measure to "Values" and turn on **Value Heatmap (Pro) → Color chips by value
-   (Pro)**. Same behaviour: chips keep their configured colours and the notification is
-   raised.
-6. Right-click on a chip and on empty space — the context menu appears in both.
-7. Tab to a chip and press Enter or Space — it selects.
-8. Select something, save a bookmark, change the selection, apply the bookmark — the chips
-   return to the saved selection.
-
-### Pro tier
-1. Assign a plan with the corresponding service plan entitlement.
-2. Repeat step 4 — the search box now renders. Type in it: chips are filtered across the
-   whole hierarchy, matches are marked inside the label and the result count is shown.
-3. Repeat step 5 — chips are now tinted by their measure, with each level scaled against
-   its own siblings.
+The feature summary, checklist and testing steps of earlier versions were removed in 1.4: the current ones are the
+block at the top and `support.html`.

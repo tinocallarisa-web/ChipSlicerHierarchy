@@ -12,7 +12,7 @@ See `TIPS-AND-HINTS-PLAIN.txt` for a version safe to paste into a Power BI text 
 - **Accessibility card** — high contrast without the Windows theme, focus colour and width, minimum text size.
 - **Conditional formatting (fx)** on the chip colours of each level.
 - **Force selection** — the slicer always keeps a value selected.
-- **Text that shrinks** with a short slicer, so one row of chips always fits.
+- **Text that shrinks** with a short slicer, just enough for one row of chips (down to 60 %).
 
 **Updating from 1.3:** a slicer that never chose a template now uses Report theme; choose Classic to keep the earlier
 look. Colours you set by hand are kept.
@@ -228,7 +228,7 @@ requests or Base64 encoding.
 - Force selection for pages that make no sense unfiltered (one country at a time).
 - With dark report themes, Report theme follows the theme; Dark or Aurora (Pro) are fixed alternatives.
 - Use the vertical layout for tall, narrow sidebars.
-- Turn on "Hide blank values" if your hierarchy has blanks.
+- Hide blank values is on by default; turn it off to show blank chips.
 - Use the Compact badge format (K / M / B) for large numbers, or Model format to match the measure.
 - Use small, square images for the chips.
 - In drop-down mode, size the visual for the open list and keep the space below the bar free.

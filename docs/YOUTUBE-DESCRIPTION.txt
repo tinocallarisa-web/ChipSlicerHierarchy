@@ -84,6 +84,6 @@ them. A wrong timestamp is worse than no chapters at all.
 
 Chip Slicer Hierarchy: one Power BI slicer for Category → Subcategory → Product, from a
 single field well. Templates, default selection and 12 languages free; search, colour by
-value and drop-down mode in Pro.
+value, drop-down mode and six collection styles in Pro.
 Watch it: https://www.youtube.com/watch?v=hgMz9ef160U
 #PowerBI #PowerBIVisuals #DataVisualization

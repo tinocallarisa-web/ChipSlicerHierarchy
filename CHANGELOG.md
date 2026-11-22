@@ -14,7 +14,7 @@ All notable changes to Chip Slicer Hierarchy are documented here.
 - **Six collection styles (Pro)**: Boardroom, Ledger, Editorial, Signal, Aurora and Terrace, the same looks as the
   other visuals of the TCViz collection. Without a licence they are drawn under the "Pro preview" watermark while you
   edit; reading view shows Report theme.
-- **Accessibility card**: *High contrast* (*Automatic* follows Windows; *On* draws black on white), **focus colour**
+- **Accessibility card**: High contrast (Automatic follows Windows; On draws black on white), **focus colour**
   and **focus width** (1–6 px), and **minimum text size** (6–24, default 8). If the text no longer fits, the chip grows.
 - **Conditional formatting (fx)** on the chip colours of each level: inactive and active background and text. Power BI
   resolves the rule per row; a chip takes the rule's colour when all its rows give the same one — every chip of the
@@ -28,7 +28,7 @@ All notable changes to Chip Slicer Hierarchy are documented here.
 - **Text and chips shrink with a short slicer**: when the box is too low for the search box or drop-down bar and one
   row of chips, text, chips and padding shrink just enough (down to 60 %, never below 8 px or the minimum text size).
   With room to spare, the chosen sizes are used.
-- A selected chip with a selected child is drawn as *parent of the selection*: it filters through its child, not as a
+- A selected chip with a selected child is drawn as parent of the selection: it filters through its child, not as a
   whole branch. Screen readers announce it as partly selected.
 - **The default template is now Report theme.** Reports that never chose a template change look after the update;
   choose Classic to keep the earlier look. Colours set by hand are kept.
@@ -121,7 +121,7 @@ All notable changes to Chip Slicer Hierarchy are documented here.
   between two colours according to its value. The scale is normalised **per level**,
   so a child is compared against its siblings and not against the top of the
   hierarchy — otherwise every chip below the first level collapses to the same
-  colour. Chip text switches between dark and light by WCAG relative luminance, so
+  colour. Chip text switches between dark and light by relative luminance, so
   the label stays readable at both ends of the scale.
 - **Search highlighting and result count (Pro).** Matches are marked inside the chip
   label and the number of results is shown, so an empty hierarchy reads as "no
@@ -232,10 +232,10 @@ All notable changes to Chip Slicer Hierarchy are documented here.
 ### Added
 - Initial release: hierarchical chip/pill slicer with drill-down filtering across
   Category → SubCategory → Product (up to 3 levels)
-- Multi-select and leaf-only selection modes (Pro)
+- Multi-select and leaf-only selection modes (Pro; description corrected in 1.0.0.4 — never enforced)
 - Independent per-level color theming (inactive / active / parent-of-selection)
 - Search box (Pro), auto-collapse siblings (Pro), configurable reset button (Pro)
-- Free tier: 2 hierarchy levels, up to 20 values per level, single-select
+- Free tier: 2 hierarchy levels, up to 20 values per level, single-select (description corrected in 1.0.0.4 — never enforced)
 
 ### Documentation
 - Privacy policy, terms of use, and README published

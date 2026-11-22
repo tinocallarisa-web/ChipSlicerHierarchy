@@ -60,7 +60,7 @@ geography, cost centres — who want one compact slicer instead of three.
 ### Display
 - Report theme (the default) and six templates: Classic, Outline, Soft, Square, One colour, Dark
 - Colours per level: inactive, active and parent-of-selection, with conditional formatting (fx)
-- Text and chips shrink with a short slicer, so one row always fits
+- Text and chips shrink with a short slicer, just enough for one row (down to 60 %)
 - Optional image per chip (Base64 data URI), left of or above the label
 - Optional value badge: Model format, Compact (default), Number, Currency, Percentage
 - Up to five tooltip fields

@@ -34,14 +34,14 @@
   <li><strong>Selections at different levels filter together.</strong> Select a whole branch and a part of another one — all of Spain plus Auvergne in France — and the report shows exactly that. Until 1.3 only the deepest level was used, so Spain was dropped. Drilling down still narrows: Spain and then Catalonia filters Catalonia only.</li>
   <li><strong>Report theme template</strong>, now the default: chips, value badges, the search box and the clear button take the report theme's colours, the first data colour as the accent.</li>
   <li><strong>Six collection styles (Pro)</strong>: Boardroom, Ledger, Editorial, Signal, Aurora and Terrace, the same looks as the other visuals of the TCViz collection. Without a licence they are drawn under the "Pro preview" watermark while you edit; reading view shows Report theme.</li>
-  <li><strong>Accessibility card</strong>: *High contrast* (*Automatic* follows Windows; *On* draws black on white), <strong>focus colour</strong> and <strong>focus width</strong> (1–6 px), and <strong>minimum text size</strong> (6–24, default 8). If the text no longer fits, the chip grows.</li>
+  <li><strong>Accessibility card</strong>: High contrast (Automatic follows Windows; On draws black on white), <strong>focus colour</strong> and <strong>focus width</strong> (1–6 px), and <strong>minimum text size</strong> (6–24, default 8). If the text no longer fits, the chip grows.</li>
   <li><strong>Conditional formatting (fx)</strong> on the chip colours of each level: inactive and active background and text. Power BI resolves the rule per row; a chip takes the rule's colour when all its rows give the same one — every chip of the last level, and a parent when its children agree. With a background rule and no text rule, the text switches to black or white if it could not be read.</li>
   <li><strong>Force selection</strong>: the slicer always keeps a value selected. With nothing selected it selects the default values, or else the first one; the "All" chip and the clear button are hidden, and the last selected value cannot be removed.</li>
   </ul>
   <h3 class="kind kind-changed">Changed</h3>
   <ul>
   <li><strong>Text and chips shrink with a short slicer</strong>: when the box is too low for the search box or drop-down bar and one row of chips, text, chips and padding shrink just enough (down to 60 %, never below 8 px or the minimum text size). With room to spare, the chosen sizes are used.</li>
-  <li>A selected chip with a selected child is drawn as *parent of the selection*: it filters through its child, not as a whole branch. Screen readers announce it as partly selected.</li>
+  <li>A selected chip with a selected child is drawn as parent of the selection: it filters through its child, not as a whole branch. Screen readers announce it as partly selected.</li>
   <li><strong>The default template is now Report theme.</strong> Reports that never chose a template change look after the update; choose Classic to keep the earlier look. Colours set by hand are kept.</li>
   <li>"Show setup tips" is now <strong>Setup guide</strong>, as in the rest of the collection; it offers Report theme, Classic and the six collection styles.</li>
   <li>The "Pro preview" watermark is the common one of the TCViz collection.</li>
@@ -80,12 +80,12 @@
   </ul>
   <h3 class="kind kind-added">Added</h3>
   <ul>
-  <li><strong>Pro preview.</strong> Turning on the search box or heat-map colouring without a licence did <strong>nothing at all</strong> — the setting was accepted and then ignored, which reads as a visual that is broken rather than as something to buy. Both are now drawn *working*, under a "Pro preview" watermark that names them, while you edit a report without a licence. In reading view — and anywhere the licence cannot be read, such as Publish to Web, embedding or export — the free result renders with no watermark and no prompt, so a published report never uses a feature nobody paid for. The preview is granted <strong>per feature</strong>, never in bulk. The watermark is a <code>div</code> built with <code>createElement</code> and <code>textContent</code>: there is no <code>innerHTML</code> anywhere in this visual, which matters more here than elsewhere because it was rejected for XSS once.</li>
+  <li><strong>Pro preview.</strong> Turning on the search box or heat-map colouring without a licence did <strong>nothing at all</strong> — the setting was accepted and then ignored, which reads as a visual that is broken rather than as something to buy. Both are now drawn <em>working</em>, under a "Pro preview" watermark that names them, while you edit a report without a licence. In reading view — and anywhere the licence cannot be read, such as Publish to Web, embedding or export — the free result renders with no watermark and no prompt, so a published report never uses a feature nobody paid for. The preview is granted <strong>per feature</strong>, never in bulk. The watermark is a <code>div</code> built with <code>createElement</code> and <code>textContent</code>: there is no <code>innerHTML</code> anywhere in this visual, which matters more here than elsewhere because it was rejected for XSS once.</li>
   </ul>
   <h3 class="kind kind-changed">Changed</h3>
   <ul>
-  <li><strong>The format pane is available in Spanish.</strong> Forty keys were already written *and translated into Spanish* in <code>stringResources</code> — and none of them reached the screen: <code>settings.ts</code> never referenced them with <code>displayNameKey</code>, and <code>FormattingSettingsService</code> was built without a localization manager. Somebody did the translation work and it sat there unused. The twenty-six that matched by text keep their original key names, thirty more were added for the settings that had none, and the four field wells were localized too: 74 keys in <code>en-US</code> and <code>es-ES</code>. Three entries are identical in both languages — the product name, "Horizontal" and "Vertical".</li>
-  <li><strong>Toolchain on current versions.</strong> Tools 7.2.1, API 5.11.1 (the manifest still declared 5.10.0), TypeScript 5.5.4, <code>@types/node</code> pinned to 22 and the <code>qs</code>/<code>uuid</code> overrides. Lint had no configuration in the format <code>pbiviz</code> expects, so every build printed *"Can't run lint validation"* and packaged anyway — and that is where the certification rules are checked. <code>npm audit</code> now reports 0 vulnerabilities, lint runs clean over two files, and <code>pbiviz package --certification-audit</code> finds no external requests.</li>
+  <li><strong>The format pane is available in Spanish.</strong> Forty keys were already written <em>and translated into Spanish</em> in <code>stringResources</code> — and none of them reached the screen: <code>settings.ts</code> never referenced them with <code>displayNameKey</code>, and <code>FormattingSettingsService</code> was built without a localization manager. Somebody did the translation work and it sat there unused. The twenty-six that matched by text keep their original key names, thirty more were added for the settings that had none, and the four field wells were localized too: 74 keys in <code>en-US</code> and <code>es-ES</code>. Three entries are identical in both languages — the product name, "Horizontal" and "Vertical".</li>
+  <li><strong>Toolchain on current versions.</strong> Tools 7.2.1, API 5.11.1 (the manifest still declared 5.10.0), TypeScript 5.5.4, <code>@types/node</code> pinned to 22 and the <code>qs</code>/<code>uuid</code> overrides. Lint had no configuration in the format <code>pbiviz</code> expects, so every build printed <em>"Can't run lint validation"</em> and packaged anyway — and that is where the certification rules are checked. <code>npm audit</code> now reports 0 vulnerabilities, lint runs clean over two files, and <code>pbiviz package --certification-audit</code> finds no external requests.</li>
   </ul>
   <h2 id="v1.1.1.0">1.1.1.0 <span class="date">2026-09-15</span></h2>
   <h3 class="kind kind-fixed">Fixed</h3>
@@ -95,7 +95,7 @@
   <h2 id="v1.1.0.0">1.1.0.0 <span class="date">2026-09-10</span></h2>
   <h3 class="kind kind-added">Added</h3>
   <ul>
-  <li><strong>Value heatmap (Pro).</strong> With a measure in the Values well, each chip is tinted between two colours according to its value. The scale is normalised <strong>per level</strong>, so a child is compared against its siblings and not against the top of the hierarchy — otherwise every chip below the first level collapses to the same colour. Chip text switches between dark and light by WCAG relative luminance, so the label stays readable at both ends of the scale.</li>
+  <li><strong>Value heatmap (Pro).</strong> With a measure in the Values well, each chip is tinted between two colours according to its value. The scale is normalised <strong>per level</strong>, so a child is compared against its siblings and not against the top of the hierarchy — otherwise every chip below the first level collapses to the same colour. Chip text switches between dark and light by relative luminance, so the label stays readable at both ends of the scale.</li>
   <li><strong>Search highlighting and result count (Pro).</strong> Matches are marked inside the chip label and the number of results is shown, so an empty hierarchy reads as "no matches" rather than as a broken visual.</li>
   <li><code>--free</code> mode in <code>build-test.js</code>, which builds with the real Free tier under a separate guid. Without it the licensing path cannot be tested at all: with the real guid Power BI serves the version installed from AppSource.</li>
   </ul>
@@ -159,10 +159,10 @@
   <h3 class="kind kind-added">Added</h3>
   <ul>
   <li>Initial release: hierarchical chip/pill slicer with drill-down filtering across Category → SubCategory → Product (up to 3 levels)</li>
-  <li>Multi-select and leaf-only selection modes (Pro)</li>
+  <li>Multi-select and leaf-only selection modes (Pro; description corrected in 1.0.0.4 — never enforced)</li>
   <li>Independent per-level color theming (inactive / active / parent-of-selection)</li>
   <li>Search box (Pro), auto-collapse siblings (Pro), configurable reset button (Pro)</li>
-  <li>Free tier: 2 hierarchy levels, up to 20 values per level, single-select</li>
+  <li>Free tier: 2 hierarchy levels, up to 20 values per level, single-select (description corrected in 1.0.0.4 — never enforced)</li>
   </ul>
   <h3 class="kind kind-documentation">Documentation</h3>
   <ul>

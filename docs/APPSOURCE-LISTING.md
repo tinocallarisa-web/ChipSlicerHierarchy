@@ -8,7 +8,7 @@ oferta:** cada campo hay que pegarlo a mano en la consola.
 ## Resumen de resultados de búsqueda (≤ 100)
 
 ```
-Slicer by levels for Power BI: country, region and city as chips, with a drop-down mode and search.
+Hierarchy slicer for Power BI: country, region and city as chips. Pro adds search and drop-down.
 ```
 
 ## Descripción (≤ 5.000)
@@ -50,7 +50,8 @@ PRO
   visuals, so a page built with them looks like one piece
 
 SEE PRO ON YOUR OWN DATA BEFORE YOU BUY
-While you edit, the setup guide has a "Try Pro" button for each feature and a button for each style. Without a licence it is drawn working, under
+While you edit, the setup guide has a "Try Pro" button for each feature (colour by value once a measure is
+in Values) and a button for each style. Without a licence it is drawn working, under
 a "Pro preview" watermark that names it: your own hierarchy, not a screenshot of someone else's. Power BI shows its
 own notice with the link to get a licence. Reading view shows the free slicer, so a published report never uses a
 feature nobody paid for.
@@ -75,7 +76,8 @@ Support: support@tcviz.com — a person answers.
 WHAT'S NEW IN 1.4
 Selections at different levels filter together. Report theme template (now the default), six collection styles
 (Pro), Accessibility card, conditional formatting on chip colours, force selection, and text that shrinks with a
-short slicer. Saved reports keep their settings; choose Classic for the earlier look.
+short slicer. Reports that never chose a template switch to Report theme; choose
+Classic to keep the earlier look. Colours set by hand are kept.
 ```
 
 ## Palabras clave (3)
