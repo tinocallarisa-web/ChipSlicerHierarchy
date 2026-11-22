@@ -36,7 +36,7 @@ Close it with ✕; it comes back from Format → Style template → Setup guide.
 | Categories | Yes | Up to 3 fields, in order. The field order *is* the hierarchy. |
 | Images | No | One Base64 data URI column per level, same order as Categories |
 | Values | No | One measure, shown as a badge and added up per chip |
-| Tooltips | No | Extra fields shown on hover (up to 5); report page tooltips are filtered to the chip |
+| Tooltips | No | Extra fields shown on hover (up to 5); report page tooltips are filtered to the chip on the last level |
 
 Up to 2,000 rows of the hierarchy are loaded.
 

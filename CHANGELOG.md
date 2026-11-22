@@ -39,8 +39,10 @@ All notable changes to Chip Slicer Hierarchy are documented here.
 
 ### Fixed
 
-- **Report page tooltips** are filtered to the chip under the pointer: the tooltip now carries the chip's path
-  (Spain, or Spain › Catalonia). Until 1.3 a tooltip page received no context.
+- **Report page tooltips** on the last level are filtered to the chip under the pointer (one city), and they
+  appear on hover. Until 1.3 a tooltip page received no context. A country or region has no identity of its own
+  in the data Power BI sends, so on those chips the tooltip page is not filtered: it never shows one city as if
+  it were the whole country.
 
 ---
 

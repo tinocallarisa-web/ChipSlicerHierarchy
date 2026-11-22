@@ -121,8 +121,7 @@ interface HierarchyNode {
     fxVisto: boolean;
     /** Primera fila del chip (su camino da el formato y el fx). */
     fila: number;
-    /** Todas las filas que pasan por el chip: una identidad por fila en el tooltip, para que la página de
-     *  tooltip se filtre al chip entero (España con todas sus regiones), no solo a su primera fila. */
+    /** Todas las filas que pasan por el chip. Solo el chip de una fila lleva identidad en el tooltip. */
     filas: number[];
 }
 
@@ -1820,11 +1819,14 @@ export class Visual implements IVisual {
     private identidadTooltip(node: HierarchyNode): powerbi.visuals.ISelectionId[] {
         try {
             // En un dataView categórico con varias columnas, la identidad de una fila es la de su camino completo
-            // (España › Cataluña › Barcelona). Un chip padre pasa todas sus filas; la página de tooltip se filtra a su unión.
+            // (España › Cataluña › Barcelona): un país o una región no tienen identidad propia. Power BI solo pinta
+            // la página de tooltip con UNA identidad (con varias no sale nada, probado en Desktop), así que solo la
+            // lleva el chip que es una sola fila. Un padre no lleva ninguna: nunca enseña una ciudad como si fuera el país.
+            if (node.filas.length !== 1) return [];
             const cols = this.hierarchyManager.levelCols;
             const col = cols[Math.min(node.level, cols.length) - 1];
             if (!col) return [];
-            return node.filas.map(f => this.host.createSelectionIdBuilder().withCategory(col, f).createSelectionId());
+            return [this.host.createSelectionIdBuilder().withCategory(col, node.filas[0]).createSelectionId()];
         } catch { return []; }
     }
 
