@@ -1,4 +1,6 @@
+import powerbi from "powerbi-visuals-api";
 import { formattingSettings } from "powerbi-visuals-utils-formattingmodel";
+import { dataViewWildcard } from "powerbi-visuals-utils-dataviewutils";
 
 import FormattingSettingsCard  = formattingSettings.SimpleCard;
 import FormattingSettingsSlice = formattingSettings.Slice;
@@ -16,6 +18,14 @@ class ChipSettingsCard extends FormattingSettingsCard {
         displayName: "Multi-select",
         displayNameKey: "multiSelect",
         value: true
+    });
+
+    /** 1.4: el slicer siempre deja un valor seleccionado (sin "All" ni ✕). */
+    public forceSelection = new formattingSettings.ToggleSwitch({
+        name: "forceSelection",
+        displayName: "Force selection",
+        displayNameKey: "forceSelection",
+        value: false
     });
 
     public leafOnly = new formattingSettings.ToggleSwitch({
@@ -126,6 +136,7 @@ class ChipSettingsCard extends FormattingSettingsCard {
     slices: FormattingSettingsSlice[] = [
         this.layout,
         this.multiSelect,
+        this.forceSelection,
         this.leafOnly,
         this.hideBlank,
         this.defaultSelection,
@@ -337,13 +348,28 @@ class ValueSettingsCard extends FormattingSettingsCard {
 const color = (name: string, displayName: string, value: string) =>
     new formattingSettings.ColorPicker({ name, displayName, displayNameKey: name, value: { value } });
 
+/** 1.4: colores de chip que admiten formato condicional (fx). */
+export const FX_COLORS = ["defaultBg", "defaultText", "activeBg", "activeText"];
+
+/**
+ * Color con fx. El color fijo sigue guardado a nivel general (altConstantSelector null): los informes de 1.3 conservan
+ * sus colores. La regla se evalúa por fila (combinación de todos los niveles); el visual decide qué chip la usa.
+ */
+const colorFx = (name: string, displayName: string, value: string) =>
+    new formattingSettings.ColorPicker({
+        name, displayName, displayNameKey: name, value: { value },
+        selector: dataViewWildcard.createDataViewWildcardSelector(dataViewWildcard.DataViewWildcardMatchingOption.InstancesAndTotals) as any,
+        altConstantSelector: null as any,
+        instanceKind: powerbi.VisualEnumerationInstanceKinds.ConstantOrRule
+    } as any);
+
 class Level1ColorsCard extends FormattingSettingsCard {
-    public defaultBg     = color("defaultBg",     "Inactive background", "#F3F4F6");
+    public defaultBg     = colorFx("defaultBg",     "Inactive background", "#F3F4F6");
     public defaultBorder = color("defaultBorder", "Inactive border", "#E5E7EB");
-    public defaultText   = color("defaultText",   "Inactive text", "#374151");
-    public activeBg      = color("activeBg",      "Active background", "#378ADD");
+    public defaultText   = colorFx("defaultText",   "Inactive text", "#374151");
+    public activeBg      = colorFx("activeBg",      "Active background", "#378ADD");
     public activeBorder  = color("activeBorder",  "Active border", "#378ADD");
-    public activeText    = color("activeText",    "Active text", "#FFFFFF");
+    public activeText    = colorFx("activeText",    "Active text", "#FFFFFF");
     public parentBg      = color("parentBg",      "Parent-of-selection background", "#D6EBFA");
     public parentBorder  = color("parentBorder",  "Parent-of-selection border", "#378ADD");
     public parentText    = color("parentText",    "Parent-of-selection text", "#1A5FA8");
@@ -359,12 +385,12 @@ class Level1ColorsCard extends FormattingSettingsCard {
 }
 
 class Level2ColorsCard extends FormattingSettingsCard {
-    public defaultBg     = color("defaultBg",     "Inactive background", "#E8F5F4");
+    public defaultBg     = colorFx("defaultBg",     "Inactive background", "#E8F5F4");
     public defaultBorder = color("defaultBorder", "Inactive border", "#B2DDD9");
-    public defaultText   = color("defaultText",   "Inactive text", "#1B5E59");
-    public activeBg      = color("activeBg",      "Active background", "#0F9B8E");
+    public defaultText   = colorFx("defaultText",   "Inactive text", "#1B5E59");
+    public activeBg      = colorFx("activeBg",      "Active background", "#0F9B8E");
     public activeBorder  = color("activeBorder",  "Active border", "#0F9B8E");
-    public activeText    = color("activeText",    "Active text", "#FFFFFF");
+    public activeText    = colorFx("activeText",    "Active text", "#FFFFFF");
     public parentBg      = color("parentBg",      "Parent-of-selection background", "#C5EAE7");
     public parentBorder  = color("parentBorder",  "Parent-of-selection border", "#0F9B8E");
     public parentText    = color("parentText",    "Parent-of-selection text", "#0A6B62");
@@ -380,12 +406,12 @@ class Level2ColorsCard extends FormattingSettingsCard {
 }
 
 class Level3ColorsCard extends FormattingSettingsCard {
-    public defaultBg     = color("defaultBg",     "Inactive background", "#F0EBF8");
+    public defaultBg     = colorFx("defaultBg",     "Inactive background", "#F0EBF8");
     public defaultBorder = color("defaultBorder", "Inactive border", "#D4BEF0");
-    public defaultText   = color("defaultText",   "Inactive text", "#3D1F7A");
-    public activeBg      = color("activeBg",      "Active background", "#7B5EA7");
+    public defaultText   = colorFx("defaultText",   "Inactive text", "#3D1F7A");
+    public activeBg      = colorFx("activeBg",      "Active background", "#7B5EA7");
     public activeBorder  = color("activeBorder",  "Active border", "#7B5EA7");
-    public activeText    = color("activeText",    "Active text", "#FFFFFF");
+    public activeText    = colorFx("activeText",    "Active text", "#FFFFFF");
 
     name: string = "level3Colors";
     displayName: string = "Level 3 Colors";
@@ -508,22 +534,49 @@ class StyleCard extends FormattingSettingsCard {
     public template = new formattingSettings.ItemDropdown({
         name: "template", displayName: "Template", displayNameKey: "style_template",
         items: [
+            { value: "report",    displayName: "Report theme",      displayNameKey: "Enum_report" } as any,
             { value: "classic", displayName: "Classic",    displayNameKey: "Enum_classic" } as any,
             { value: "outline", displayName: "Outline",    displayNameKey: "Enum_outline" } as any,
             { value: "soft",    displayName: "Soft",       displayNameKey: "Enum_soft" } as any,
             { value: "square",  displayName: "Square",     displayNameKey: "Enum_square" } as any,
             { value: "mono",    displayName: "One colour", displayNameKey: "Enum_mono" } as any,
-            { value: "dark",    displayName: "Dark",       displayNameKey: "Enum_dark" } as any
+            { value: "dark",    displayName: "Dark",       displayNameKey: "Enum_dark" } as any,
+            { value: "boardroom", displayName: "Boardroom (Pro)", displayNameKey: "Enum_boardroom" } as any,
+            { value: "ledger",    displayName: "Ledger (Pro)",    displayNameKey: "Enum_ledger" } as any,
+            { value: "editorial", displayName: "Editorial (Pro)", displayNameKey: "Enum_editorial" } as any,
+            { value: "signal",    displayName: "Signal (Pro)",    displayNameKey: "Enum_signal" } as any,
+            { value: "aurora",    displayName: "Aurora (Pro)",    displayNameKey: "Enum_aurora" } as any,
+            { value: "terrace",   displayName: "Terrace (Pro)",   displayNameKey: "Enum_terrace" } as any
         ],
-        value: { value: "classic", displayName: "Classic", displayNameKey: "Enum_classic" } as any
+        // 1.4: Report theme por defecto, como Chip Slicer 1.6. Classic conserva el aspecto anterior.
+        value: { value: "report", displayName: "Report theme", displayNameKey: "Enum_report" } as any
     });
     public guide = new formattingSettings.ToggleSwitch({
-        name: "guide", displayName: "Show setup tips", displayNameKey: "style_guide", value: true
+        name: "guide", displayName: "Setup guide", displayNameKey: "style_guide", value: true
     });
     name: string = "style";
     displayName: string = "Style template";
     displayNameKey: string = "card_style";
     slices: FormattingSettingsSlice[] = [this.template, this.guide];
+}
+
+// ─── Accesibilidad (1.4), como el resto de la colección ──────────────────────
+const HC_ITEMS = [
+    { value: "auto", displayName: "Automatic (Windows setting)", displayNameKey: "Enum_hcAuto" },
+    { value: "on",   displayName: "On",                          displayNameKey: "Enum_hcOn" }
+];
+const rango = (min: number, max: number) => ({ minValue: { type: 0, value: min }, maxValue: { type: 1, value: max } }) as any;
+class AccessibilityCard extends FormattingSettingsCard {
+    public highContrast = new formattingSettings.ItemDropdown({
+        name: "highContrast", displayNameKey: "Prop_accessibility_highContrast", displayName: "High contrast", items: HC_ITEMS as any, value: HC_ITEMS[0] as any
+    });
+    public focusColor = new formattingSettings.ColorPicker({ name: "focusColor", displayNameKey: "Prop_accessibility_focusColor", displayName: "Focus color", value: { value: "#005A9E" } });
+    public focusWidth = new formattingSettings.NumUpDown({ name: "focusWidth", displayNameKey: "Prop_accessibility_focusWidth", displayName: "Focus width", value: 2, options: rango(1, 6) });
+    public minTextSize = new formattingSettings.NumUpDown({ name: "minTextSize", displayNameKey: "Prop_accessibility_minTextSize", displayName: "Minimum text size", value: 8, options: rango(6, 24) });
+    name: string = "accessibility";
+    displayName: string = "Accessibility";
+    displayNameKey: string = "Obj_accessibility";
+    slices: FormattingSettingsSlice[] = [this.highContrast, this.focusColor, this.focusWidth, this.minTextSize];
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -541,6 +594,7 @@ export class VisualSettingsModel extends FormattingSettingsModel {
     public level1ColorsCard      = new Level1ColorsCard();
     public level2ColorsCard      = new Level2ColorsCard();
     public level3ColorsCard      = new Level3ColorsCard();
+    public accessibilityCard     = new AccessibilityCard();
 
     cards: FormattingSettingsCard[] = [
         this.styleCard,
@@ -553,7 +607,8 @@ export class VisualSettingsModel extends FormattingSettingsModel {
         this.hierarchySettingsCard,
         this.level1ColorsCard,
         this.level2ColorsCard,
-        this.level3ColorsCard
+        this.level3ColorsCard,
+        this.accessibilityCard
     ];
 }
 
@@ -595,3 +650,59 @@ export const TEMPLATES: Record<string, Record<string, Record<string, string | nu
         { db: "#2B2B2B", dbo: "#3B3A39", dt: "#E1DFDD", ab: "#A3D9B1", abo: "#A3D9B1", at: "#10301A", pb: "#33493A", pbo: "#A3D9B1", pt: "#E1DFDD" },
         { db: "#2B2B2B", dbo: "#3B3A39", dt: "#E1DFDD", ab: "#C9B8E8", abo: "#C9B8E8", at: "#2A1A4A" })
 };
+
+// ─── Colores: mezcla y texto legible (los usan las plantillas y el visual) ───
+function rgb(c: string): [number, number, number] {
+    const v = String(c || "").replace("#", "");
+    const f = v.length === 3 ? v.split("").map(x => x + x).join("") : v.slice(0, 6);
+    const n = parseInt(f, 16);
+    return isNaN(n) ? [0, 0, 0] : [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+/** Mezcla a → b (t de 0 a 1), en hex. */
+export function mezcla(a: string, b: string, t: number): string {
+    const x = rgb(a), y = rgb(b);
+    return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, "0")).join("");
+}
+function luminancia(c: string): number {
+    const k = (v: number) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); };
+    const [r, g, b] = rgb(c);
+    return 0.2126 * k(r) + 0.7152 * k(g) + 0.0722 * k(b);
+}
+/** Contraste WCAG entre dos colores hex. */
+export function contraste(a: string, b: string): number {
+    const l1 = luminancia(a), l2 = luminancia(b);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+/** Negro o blanco, el que se lea mejor sobre el fondo. */
+export function textoSobre(bg: string): string {
+    return contraste("#1F2937", bg) >= contraste("#FFFFFF", bg) ? "#1F2937" : "#FFFFFF";
+}
+
+/**
+ * Una paleta de la colección para los tres niveles y las piezas del slicer. Chip inactivo = la tarjeta del estilo; chip
+ * activo = su acento (nivel 1), algo más suave en los niveles 2 y 3; padre de la selección = acento sobre la tarjeta.
+ */
+export function paletaColeccion(card: string, borde: string, texto: string, acento: string, extra: Record<string, string | number> = {}): Record<string, Record<string, string | number>> {
+    const nivel = (t: number, padre: boolean) => {
+        const a = mezcla(acento, card, t);
+        const o: Record<string, string> = { defaultBg: card, defaultBorder: borde, defaultText: texto, activeBg: a, activeBorder: a, activeText: textoSobre(a) };
+        if (padre) { o.parentBg = mezcla(card, acento, 0.18); o.parentBorder = a; o.parentText = texto; }
+        return o;
+    };
+    return {
+        chipSettings: { ...extra },
+        level1Colors: nivel(0, true), level2Colors: nivel(0.18, true), level3Colors: nivel(0.32, false),
+        valueSettings: { valueBg: mezcla(card, texto, 0.1), valueText: texto },
+        searchSettings: { searchBg: card, searchBorder: borde, searchText: texto },
+        hierarchySettings: { resetBg: card, resetBorder: borde, resetText: texto }
+    };
+}
+
+/** Los seis estilos de la colección TCViz (Pro en este visual): los mismos colores que KPI Card, Histogram y Chip Slicer. */
+export const COLECCION = ["boardroom", "ledger", "editorial", "signal", "aurora", "terrace"];
+TEMPLATES.boardroom = paletaColeccion("#16263D", "#2A3E5C", "#C5D3E3", "#C9A45C");
+TEMPLATES.ledger = paletaColeccion("#FBF8EF", "#D9D2BE", "#231F16", "#7A1F1F", { chipRadius: 3, fontFamily: "Georgia, serif" });
+TEMPLATES.editorial = paletaColeccion("#FFFFFF", "#E2E2E2", "#111111", "#111111", { chipRadius: 0, fontFamily: "Georgia, serif" });
+TEMPLATES.signal = paletaColeccion("#FFFFFF", "#D9DEE4", "#14202B", "#1F7A4D", { chipRadius: 6 });
+TEMPLATES.aurora = paletaColeccion("#10395E", "#3A5C7E", "#FFFFFF", "#7CE7D0");
+TEMPLATES.terrace = paletaColeccion("#FBF5EC", "#E5D6C2", "#3A2A1E", "#B5532A");

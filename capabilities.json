@@ -57,6 +57,13 @@
             "bool": true
           }
         },
+        "forceSelection": {
+          "displayName": "Force selection",
+          "displayNameKey": "forceSelection",
+          "type": {
+            "bool": true
+          }
+        },
         "leafOnly": {
           "displayName": "Leaf-only selection",
           "type": {
@@ -503,7 +510,17 @@
               }
             }
           },
-          "displayNameKey": "defaultBg"
+          "displayNameKey": "defaultBg",
+          "description": "Supports conditional formatting (fx): the rule is resolved per row of the slicer.",
+          "rule": {
+            "inputRole": "values",
+            "output": {
+              "property": "defaultBg",
+              "selector": [
+                "categories"
+              ]
+            }
+          }
         },
         "defaultBorder": {
           "displayName": "Inactive border",
@@ -525,7 +542,17 @@
               }
             }
           },
-          "displayNameKey": "defaultText"
+          "displayNameKey": "defaultText",
+          "description": "Supports conditional formatting (fx): the rule is resolved per row of the slicer.",
+          "rule": {
+            "inputRole": "values",
+            "output": {
+              "property": "defaultText",
+              "selector": [
+                "categories"
+              ]
+            }
+          }
         },
         "activeBg": {
           "displayName": "Active background",
@@ -536,7 +563,17 @@
               }
             }
           },
-          "displayNameKey": "activeBg"
+          "displayNameKey": "activeBg",
+          "description": "Supports conditional formatting (fx): the rule is resolved per row of the slicer.",
+          "rule": {
+            "inputRole": "values",
+            "output": {
+              "property": "activeBg",
+              "selector": [
+                "categories"
+              ]
+            }
+          }
         },
         "activeBorder": {
           "displayName": "Active border",
@@ -558,7 +595,17 @@
               }
             }
           },
-          "displayNameKey": "activeText"
+          "displayNameKey": "activeText",
+          "description": "Supports conditional formatting (fx): the rule is resolved per row of the slicer.",
+          "rule": {
+            "inputRole": "values",
+            "output": {
+              "property": "activeText",
+              "selector": [
+                "categories"
+              ]
+            }
+          }
         },
         "parentBg": {
           "displayName": "Parent-of-selection background",
@@ -608,7 +655,17 @@
               }
             }
           },
-          "displayNameKey": "defaultBg"
+          "displayNameKey": "defaultBg",
+          "description": "Supports conditional formatting (fx): the rule is resolved per row of the slicer.",
+          "rule": {
+            "inputRole": "values",
+            "output": {
+              "property": "defaultBg",
+              "selector": [
+                "categories"
+              ]
+            }
+          }
         },
         "defaultBorder": {
           "displayName": "Inactive border",
@@ -630,7 +687,17 @@
               }
             }
           },
-          "displayNameKey": "defaultText"
+          "displayNameKey": "defaultText",
+          "description": "Supports conditional formatting (fx): the rule is resolved per row of the slicer.",
+          "rule": {
+            "inputRole": "values",
+            "output": {
+              "property": "defaultText",
+              "selector": [
+                "categories"
+              ]
+            }
+          }
         },
         "activeBg": {
           "displayName": "Active background",
@@ -641,7 +708,17 @@
               }
             }
           },
-          "displayNameKey": "activeBg"
+          "displayNameKey": "activeBg",
+          "description": "Supports conditional formatting (fx): the rule is resolved per row of the slicer.",
+          "rule": {
+            "inputRole": "values",
+            "output": {
+              "property": "activeBg",
+              "selector": [
+                "categories"
+              ]
+            }
+          }
         },
         "activeBorder": {
           "displayName": "Active border",
@@ -663,7 +740,17 @@
               }
             }
           },
-          "displayNameKey": "activeText"
+          "displayNameKey": "activeText",
+          "description": "Supports conditional formatting (fx): the rule is resolved per row of the slicer.",
+          "rule": {
+            "inputRole": "values",
+            "output": {
+              "property": "activeText",
+              "selector": [
+                "categories"
+              ]
+            }
+          }
         },
         "parentBg": {
           "displayName": "Parent-of-selection background",
@@ -713,7 +800,17 @@
               }
             }
           },
-          "displayNameKey": "defaultBg"
+          "displayNameKey": "defaultBg",
+          "description": "Supports conditional formatting (fx): the rule is resolved per row of the slicer.",
+          "rule": {
+            "inputRole": "values",
+            "output": {
+              "property": "defaultBg",
+              "selector": [
+                "categories"
+              ]
+            }
+          }
         },
         "defaultBorder": {
           "displayName": "Inactive border",
@@ -735,7 +832,17 @@
               }
             }
           },
-          "displayNameKey": "defaultText"
+          "displayNameKey": "defaultText",
+          "description": "Supports conditional formatting (fx): the rule is resolved per row of the slicer.",
+          "rule": {
+            "inputRole": "values",
+            "output": {
+              "property": "defaultText",
+              "selector": [
+                "categories"
+              ]
+            }
+          }
         },
         "activeBg": {
           "displayName": "Active background",
@@ -746,7 +853,17 @@
               }
             }
           },
-          "displayNameKey": "activeBg"
+          "displayNameKey": "activeBg",
+          "description": "Supports conditional formatting (fx): the rule is resolved per row of the slicer.",
+          "rule": {
+            "inputRole": "values",
+            "output": {
+              "property": "activeBg",
+              "selector": [
+                "categories"
+              ]
+            }
+          }
         },
         "activeBorder": {
           "displayName": "Active border",
@@ -768,7 +885,17 @@
               }
             }
           },
-          "displayNameKey": "activeText"
+          "displayNameKey": "activeText",
+          "description": "Supports conditional formatting (fx): the rule is resolved per row of the slicer.",
+          "rule": {
+            "inputRole": "values",
+            "output": {
+              "property": "activeText",
+              "selector": [
+                "categories"
+              ]
+            }
+          }
         }
       },
       "displayNameKey": "card_level3Colors"
@@ -803,6 +930,11 @@
           "type": {
             "enumeration": [
               {
+                "value": "report",
+                "displayName": "Report theme",
+                "displayNameKey": "Enum_report"
+              },
+              {
                 "value": "classic",
                 "displayName": "Classic",
                 "displayNameKey": "Enum_classic"
@@ -831,15 +963,94 @@
                 "value": "dark",
                 "displayName": "Dark",
                 "displayNameKey": "Enum_dark"
+              },
+              {
+                "value": "boardroom",
+                "displayName": "Boardroom (Pro)",
+                "displayNameKey": "Enum_boardroom"
+              },
+              {
+                "value": "ledger",
+                "displayName": "Ledger (Pro)",
+                "displayNameKey": "Enum_ledger"
+              },
+              {
+                "value": "editorial",
+                "displayName": "Editorial (Pro)",
+                "displayNameKey": "Enum_editorial"
+              },
+              {
+                "value": "signal",
+                "displayName": "Signal (Pro)",
+                "displayNameKey": "Enum_signal"
+              },
+              {
+                "value": "aurora",
+                "displayName": "Aurora (Pro)",
+                "displayNameKey": "Enum_aurora"
+              },
+              {
+                "value": "terrace",
+                "displayName": "Terrace (Pro)",
+                "displayNameKey": "Enum_terrace"
               }
             ]
           }
         },
         "guide": {
-          "displayName": "Show setup tips",
+          "displayName": "Setup guide",
           "displayNameKey": "style_guide",
           "type": {
             "bool": true
+          }
+        }
+      }
+    },
+    "accessibility": {
+      "displayName": "Accessibility",
+      "displayNameKey": "Obj_accessibility",
+      "properties": {
+        "highContrast": {
+          "displayName": "High contrast",
+          "displayNameKey": "Prop_accessibility_highContrast",
+          "type": {
+            "enumeration": [
+              {
+                "value": "auto",
+                "displayName": "Automatic (Windows setting)",
+                "displayNameKey": "Enum_hcAuto"
+              },
+              {
+                "value": "on",
+                "displayName": "On",
+                "displayNameKey": "Enum_hcOn"
+              }
+            ]
+          }
+        },
+        "focusColor": {
+          "displayName": "Focus color",
+          "displayNameKey": "Prop_accessibility_focusColor",
+          "type": {
+            "fill": {
+              "solid": {
+                "color": true
+              }
+            }
+          }
+        },
+        "focusWidth": {
+          "displayName": "Focus width",
+          "displayNameKey": "Prop_accessibility_focusWidth",
+          "type": {
+            "numeric": true
+          }
+        },
+        "minTextSize": {
+          "displayName": "Minimum text size",
+          "displayNameKey": "Prop_accessibility_minTextSize",
+          "type": {
+            "numeric": true
           }
         }
       }

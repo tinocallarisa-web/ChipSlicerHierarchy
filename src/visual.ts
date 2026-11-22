@@ -14,7 +14,8 @@ import {
     HtmlSubSelectableClass, HtmlSubSelectionHelper, SubSelectableDisplayNameAttribute,
     SubSelectableObjectNameAttribute, SubSelectableTypeAttribute,
 } from "powerbi-visuals-utils-onobjectutils";
-import { VisualSettingsModel, TEMPLATES } from "./settings";
+import { VisualSettingsModel, TEMPLATES, COLECCION, FX_COLORS, mezcla, textoSobre, contraste, paletaColeccion } from "./settings";
+import { createProWatermark, renderProWatermark } from "./comun/watermark";
 import { STRINGS } from "./strings";
 import { LANDING_ICON } from "./landingIcon";
 
@@ -42,6 +43,9 @@ const URL_VIDEO = "https://www.youtube.com/watch?v=hgMz9ef160U";
 const PRO_SEARCH = "Pro_Search";
 const PRO_HEATMAP = "Pro_Heatmap";
 const PRO_POPUP = "Pro_Popup";
+const PRO_STYLE = "Pro_Style";
+/** Valor de fx que no comparten todas las filas de un chip: ese chip se queda con el color fijo. */
+const FX_MIXTO = "\u0000mixed";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Security — image URL sanitization (AppSource certification requirement)
@@ -111,6 +115,10 @@ interface HierarchyNode {
     /** Cadena de formato de la medida (dinámica si el DAX la decide), de la primera fila del nodo. */
     formatString: string | undefined;
     tooltipFields: { name: string; value: string }[];
+    /** fx (1.4): colores de regla que comparten TODAS las filas del chip; si una fila difiere, el color fijo. */
+    fx: Record<string, string>;
+    /** Ya ha pasado alguna fila (para la unanimidad de fx). */
+    fxVisto: boolean;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -120,6 +128,9 @@ class HierarchyManager {
     public roots: HierarchyNode[] = [];
     private nodeMap: Map<string, HierarchyNode> = new Map();
     private measureTotal: number = 0;
+    /** Columnas de los niveles (orden del usuario) y si se corta el camino en blanco: para construir y leer el filtro. */
+    public levelCols: powerbi.DataViewCategoryColumn[] = [];
+    public hideBlank = true;
 
     getMeasureTotal(): number { return this.measureTotal; }
 
@@ -130,7 +141,8 @@ class HierarchyManager {
         measureValues?: powerbi.PrimitiveValue[],
         measureFormats?: (string | undefined)[],
         tooltipMeasureCols?: { name: string; values: powerbi.PrimitiveValue[] }[],
-        highlights?: powerbi.PrimitiveValue[]
+        highlights?: powerbi.PrimitiveValue[],
+        fxRows?: any[]
     ): void {
         // Resaltado cruzado: llega alineado por fila con la medida. Solo existe
         // cuando hay una medida vinculada, que es opcional; sin ella no hay nada
@@ -164,6 +176,8 @@ class HierarchyManager {
             else if (roles["tooltips"]) tipCols.push(cat);
         }
 
+        this.levelCols = catCols;
+        this.hideBlank = hideBlank;
         if (catCols.length === 0) return;
 
         const rowCount = catCols[0].values.length;
@@ -211,7 +225,8 @@ class HierarchyManager {
                         // Arranca fuera; se enciende abajo si alguna de sus filas
                         // esta resaltada.
                         inHighlight: false,
-                        measureValue: null, formatString: measureFormats?.[i], tooltipFields: []
+                        measureValue: null, formatString: measureFormats?.[i], tooltipFields: [],
+                        fx: {}, fxVisto: false
                     };
                     this.nodeMap.set(key, node);
                     if (parentNode) {
@@ -225,6 +240,16 @@ class HierarchyManager {
                 // filas que pasan por el: asi un padre sigue encendido cuando solo
                 // uno de sus hijos entra en la seleccion de otro visual.
                 if (filaResaltada) node.inHighlight = true;
+
+                // fx: la regla se evalúa por fila. Un chip toma el color solo si todas sus filas dan el mismo; en el último
+                // nivel cada chip suele ser una fila, y un padre lo toma cuando sus hijos coinciden.
+                if (fxRows) {
+                    const o: any = fxRows[i]?.["level" + level + "Colors"];
+                    const fila: Record<string, string> = {};
+                    if (o) FX_COLORS.forEach(pr => { const c = o[pr]?.solid?.color; if (typeof c === "string" && c) fila[pr] = c; });
+                    if (!node.fxVisto) { node.fx = fila; node.fxVisto = true; }
+                    else FX_COLORS.forEach(pr => { if (node.fx[pr] !== undefined && node.fx[pr] !== fila[pr]) node.fx[pr] = FX_MIXTO; });
+                }
 
                 // Fill in imageUrl if we now have one and node didn't before
                 if (node.imageUrl === null && imageUrl !== null) node.imageUrl = imageUrl;
@@ -252,6 +277,7 @@ class HierarchyManager {
 
         // Restore state from before the rebuild
         this.nodeMap.forEach((n, k) => {
+            FX_COLORS.forEach(pr => { if (n.fx[pr] === FX_MIXTO) delete n.fx[pr]; });
             if (expandedKeys.has(k)) n.isExpanded = true;
             if (selectedKeys.has(k)) n.isSelected  = true;
         });
@@ -263,13 +289,15 @@ class HierarchyManager {
     }
 
     // Selection only — does NOT touch isExpanded (except auto-expand for newly selected parent)
-    toggleSelect(key: string, multiSelect: boolean, leafOnly: boolean): void {
+    toggleSelect(key: string, multiSelect: boolean, leafOnly: boolean, force = false): void {
         const node = this.nodeMap.get(key);
         if (!node) return;
 
         if (leafOnly && !node.isLeaf) return; // non-selectable in leaf-only mode
 
         const wasSelected = node.isSelected;
+        // Forzar selección: el último valor seleccionado no se puede quitar.
+        if (force && wasSelected && this.getSelectedNodes().length === 1) return;
         if (!multiSelect) this.clearAll();
         node.isSelected = !wasSelected;
 
@@ -327,16 +355,6 @@ class HierarchyManager {
         });
     }
 
-    // Sets isSelected from filter — intentionally does NOT touch isExpanded.
-    // Call expandSelectedAncestors() separately when first loading to show context.
-    restoreFromFilter(filterValues: Map<number, Set<string>>): void {
-        this.nodeMap.forEach(n => {
-            const levelVals = filterValues.get(n.level);
-            n.isSelected = levelVals ? levelVals.has(valueKey(n.rawValue)) : false;
-        });
-        this.markParents();
-    }
-
     // Called once on first load: expands parents of selected nodes so they are visible.
     expandSelectedAncestors(): void {
         this.nodeMap.forEach(n => {
@@ -345,14 +363,14 @@ class HierarchyManager {
         });
     }
 
-    applyDefaultSelection(mode: string): boolean {
+    applyDefaultSelection(mode: string, leafOnly = false): boolean {
         if (this.getSelectedNodes().length > 0) return false;
-        if (mode === "first" && this.roots.length > 0) {
-            this.roots[0].isSelected = true;
-            this.markParents();
-            return true;
-        }
-        return false;
+        const n = mode === "first" ? this.firstSelectable(leafOnly) : null;
+        if (!n) return false;
+        n.isSelected = true;
+        this.markParents();
+        this.expandSelectedAncestors();
+        return true;
     }
 
     /** Selección por valores escritos: el primer nodo de cada texto, en cualquier nivel. */
@@ -368,6 +386,73 @@ class HierarchyManager {
         this.markParents();
         this.expandSelectedAncestors();
         return true;
+    }
+
+    /** El primer chip que se puede seleccionar (en modo solo hojas, la primera hoja). */
+    firstSelectable(leafOnly: boolean): HierarchyNode | null {
+        const visita = (ns: HierarchyNode[]): HierarchyNode | null => {
+            for (const n of ns) {
+                if (!leafOnly || n.isLeaf) return n;
+                const h = visita(n.children);
+                if (h) return h;
+            }
+            return null;
+        };
+        return visita(this.roots);
+    }
+
+    /**
+     * Lo que filtra (1.4): los chips seleccionados sin ningún descendiente seleccionado. Así, España y luego Madrid sigue
+     * siendo "solo Madrid" (bajar por la jerarquía), pero España y Lyon filtran toda España más Lyon.
+     */
+    effectiveNodes(): HierarchyNode[] {
+        const sel = this.getSelectedNodes();
+        const conHijoSel = new Set<string>();
+        sel.forEach(n => { let pk = n.parentKey; while (pk) { conHijoSel.add(pk); pk = this.nodeMap.get(pk)?.parentKey ?? null; } });
+        return sel.filter(n => !conHijoSel.has(n.key));
+    }
+
+    /** Claves del camino de la fila i hasta el nivel hasta (incluido), cortando en blanco como buildTree. */
+    pathKeys(i: number, hasta: number): string[] {
+        const out: string[] = [];
+        let pk: string | null = null;
+        for (let lvl = 0; lvl < Math.min(hasta, this.levelCols.length); lvl++) {
+            const raw = this.levelCols[lvl].values[i];
+            if (this.hideBlank && (raw == null || raw === "")) break;
+            const key: string = pk ? `L${lvl + 1}::${pk}::${valueKey(raw)}` : `L${lvl + 1}::${valueKey(raw)}`;
+            out.push(key);
+            pk = key;
+        }
+        return out;
+    }
+
+    /** Clave del camino de una tupla de valores (niveles 1..n), cortando en blanco como buildTree. */
+    keyOfTuple(vals: unknown[]): string | null {
+        let pk: string | null = null;
+        for (let lvl = 0; lvl < vals.length; lvl++) {
+            const raw = vals[lvl];
+            if (this.hideBlank && (raw == null || raw === "")) break;
+            pk = pk ? `L${lvl + 1}::${pk}::${valueKey(raw)}` : `L${lvl + 1}::${valueKey(raw)}`;
+        }
+        return pk;
+    }
+
+    /** Marca seleccionados exactamente estos chips. */
+    selectKeys(keys: Set<string>): void {
+        this.nodeMap.forEach(n => { n.isSelected = keys.has(n.key); });
+        this.markParents();
+    }
+
+    /**
+     * De un conjunto de caminos (los de un filtro de tuplas) a la selección: se marca el chip más alto que queda cubierto
+     * entero, así una rama completa vuelve como su padre (toda España) y no como cada uno de sus hijos.
+     */
+    keysCovering(paths: Set<string>): Set<string> {
+        const out = new Set<string>();
+        const cubierto = (n: HierarchyNode): boolean => paths.has(n.key) || (n.children.length > 0 && n.children.every(cubierto));
+        const visita = (ns: HierarchyNode[]) => ns.forEach(n => { if (cubierto(n)) out.add(n.key); else visita(n.children); });
+        visita(this.roots);
+        return out;
     }
 
     getNode(key: string): HierarchyNode | undefined {
@@ -439,6 +524,10 @@ export class Visual implements IVisual {
     /** Selección por defecto por valores ya resuelta para este texto. */
     private defaultSig: string | null = null;
     private fmtCache = new Map<string, valueFormatter.IValueFormatter>();
+    /** Alto contraste (1.4): el de Windows, o "On" en Accesibilidad (negro sobre blanco). Null = colores normales. */
+    private hc: { fg: string; bg: string; sel: string } | null = null;
+    /** 1.4: en un slicer bajo, texto y chips encogen (60-100 %), como el resto de la colección. */
+    private escala = 1;
     private subSelectionHelper: HtmlSubSelectionHelper;
     public visualOnObjectFormatting: powerbi.extensibility.visual.VisualOnObjectFormatting;
 
@@ -491,8 +580,6 @@ export class Visual implements IVisual {
         this.subSelectionHelper.setFormatMode(this.formatMode);
         this.target.classList.toggle("fmt", this.formatMode);
         this.lastViewport = options.viewport ?? this.lastViewport;
-        const pal: any = this.host.colorPalette;
-        this.target.style.setProperty("--csh-focus", pal?.isHighContrast ? (pal.foregroundSelected?.value || pal.foreground?.value || "#FFFF00") : "#005A9E");
         try {
             await this._update(options);
             this.markSubSelectables();
@@ -524,7 +611,52 @@ export class Visual implements IVisual {
     private proLabel(k: string): string {
         if (k === PRO_SEARCH) return this.t("Pro_Search", "the search box");
         if (k === PRO_HEATMAP) return this.t("Pro_Heatmap", "colouring chips by value");
+        if (k === PRO_STYLE) return this.t("Pro_Style", "the collection styles");
         return this.t("Pro_Popup", "the drop-down mode");
+    }
+
+    /** Windows manda; si no, "On" en Accesibilidad pinta negro sobre blanco. También el anillo de foco. */
+    private leerAltoContraste(): void {
+        const pal: any = this.host.colorPalette;
+        if (pal?.isHighContrast) {
+            const fg = pal.foreground?.value || "#FFFFFF";
+            this.hc = { fg, bg: pal.background?.value || "#000000", sel: pal.foregroundSelected?.value || fg };
+        } else {
+            const on = String((this.settings?.accessibilityCard?.highContrast?.value as any)?.value ?? "auto") === "on";
+            this.hc = on ? { fg: "#000000", bg: "#FFFFFF", sel: "#000000" } : null;
+        }
+        const acc = this.settings?.accessibilityCard;
+        const w = Math.min(6, Math.max(1, Math.round(Number(acc?.focusWidth?.value) || 2)));
+        this.target.style.setProperty("--csh-focus", this.hc ? this.hc.sel : (acc?.focusColor?.value?.value || "#005A9E"));
+        this.target.style.setProperty("--csh-focus-w", w + "px");
+    }
+
+    /** Tamaño de texto con la escala del slicer bajo y el mínimo de Accesibilidad (nunca por debajo de 8 px al encoger). */
+    private fsz(px: number): number {
+        const min = Math.min(24, Math.max(6, Number(this.settings?.accessibilityCard?.minTextSize?.value) || 8));
+        const v = Number(px) || min;
+        return Math.max(min, Math.min(v, Math.max(8, Math.round(v * this.escala * 2) / 2)));
+    }
+
+    /**
+     * Escala: lo que hace falta para que entren la fila de arriba (buscador o barra del desplegable) y una fila de chips,
+     * entre el 60 % y el 100 %. Con sitio de sobra, los tamaños elegidos: los informes guardados se ven igual.
+     */
+    private calcularEscala(): void {
+        const s = this.settings.chipSettingsCard;
+        const arriba = (Boolean(this.settings.searchSettingsCard.showSearch.value) && this.permitir(PRO_SEARCH)) || this.popupOn() ? 34 + 6 : 0;
+        const necesita = arriba + (Number(s.chipHeight.value) || 34);
+        const alto = Number(this.lastViewport?.height) || necesita + 12;
+        this.escala = Math.min(1, Math.max(0.6, (alto - 12) / necesita));
+    }
+
+    /** Alto del chip: el elegido, encogido con la escala, y más alto si el mínimo de texto lo pide. */
+    private altoChip(): number {
+        const s = this.settings.chipSettingsCard;
+        const h0 = Number(s.chipHeight.value) || 34;
+        const fs = this.fsz(s.fontSize.value as number);
+        const h = this.escala < 1 ? Math.max(Math.ceil(fs * 1.3 + 6), Math.round(h0 * this.escala)) : h0;
+        return fs > (Number(s.fontSize.value) || 0) ? Math.max(h, Math.ceil(fs * 1.3 + 8)) : h;
     }
 
     private interactionsAllowed(): boolean {
@@ -557,6 +689,11 @@ export class Visual implements IVisual {
                 parts.push(`${card}.${prop}=${JSON.stringify(v)}`);
             }
         }
+        const tpl = objs?.style?.template;
+        if (typeof tpl === "string" && COLECCION.indexOf(tpl) >= 0) {
+            labels.push(PRO_STYLE);
+            parts.push(`style.template=${tpl}`);
+        }
         return { labels, signature: parts.join("|") };
     }
 
@@ -587,39 +724,16 @@ export class Visual implements IVisual {
      * al principio, asi que apagar la funcion la quita sin dejar rastro.
      */
     private renderMarcaDeAgua(): void {
-        const previa = this.target.querySelector(".tcviz-marca");
-        if (previa) { previa.remove(); }
-        if (!this.previaPro || this.etiquetasPro.length === 0) { return; }
-
-        const capa = document.createElement("div");
-        capa.className = "tcviz-marca";
-        capa.setAttribute("aria-hidden", "true");
-        capa.style.cssText = [
-            "position:absolute", "inset:0", "display:flex", "flex-direction:column",
-            "align-items:center", "justify-content:center", "gap:4px",
-            "pointer-events:none", "z-index:50", "opacity:0.72",
-            "transform:rotate(-20deg)", "font-family:'Segoe UI',sans-serif",
-        ].join(";");
-
-        const linea = (texto: string, px: number, peso: string) => {
-            const el = document.createElement("div");
-            el.textContent = texto;
-            el.style.cssText = [
-                `font-size:${px}px`, `font-weight:${peso}`, "letter-spacing:0.06em",
-                "color:#FFFFFF", "text-align:center",
-                // El contorno oscuro hace que se lea igual sobre chips claros y oscuros.
-                "text-shadow:0 0 3px #1B2A41,0 0 3px #1B2A41,0 0 3px #1B2A41",
-            ].join(";");
-            capa.appendChild(el);
-        };
-
-        const ancho = this.target.clientWidth || 300;
-        const alto = this.target.clientHeight || 200;
-        const fs = Math.round(Math.max(20, Math.min(72, ancho / 8, alto / 3.5)));
-
-        linea(this.t("UI_ProPreview", "Pro preview"), fs, "700");
-        linea(this.etiquetasPro.map(k => this.proLabel(k)).join(" · "), Math.round(fs * 0.34), "600");
-        this.target.appendChild(capa);
+        if (!this.previaPro || this.etiquetasPro.length === 0) return;
+        // El render vacía el contenedor: la marca se crea en cada pasada, encima de todo.
+        const wm = createProWatermark(this.target);
+        renderProWatermark(wm, {
+            width: this.target.clientWidth || this.lastViewport.width || 300,
+            height: this.target.clientHeight || this.lastViewport.height || 200,
+            title: this.t("UI_ProPreview", "Pro preview"),
+            features: this.etiquetasPro.map(k => this.proLabel(k)),
+            highContrast: this.hc ? { foreground: this.hc.fg, background: this.hc.bg } : null
+        });
     }
 
     /** Retira el aviso: la licencia resolvio, o el usuario quito los ajustes Pro. */
@@ -729,16 +843,24 @@ export class Visual implements IVisual {
 
         const dv = options.dataViews?.[0];
         this.settings = this.formattingSettingsService.populateFormattingSettingsModel(VisualSettingsModel, dv);
+        this.leerAltoContraste();
         const hayNiveles = !!dv?.categorical?.categories?.some(c => (c.source.roles as any)?.["categories"]);
         if (!dv || !hayNiveles) { this.dataView = dv ?? null; this.showLanding(); return; }
 
         this.dataView = dv;
         if (this.lastLocale !== this.host.locale) { this.fmtCache.clear(); this.lastLocale = this.host.locale; }
 
+        // Estado de la previa ANTES de pintar y de aplicar plantillas: un estilo de la colección es Pro.
+        this.previaPro = this.calcularPrevia();
+        this.etiquetasPro = this.isPro ? [] : this.attemptedProFeatures().labels;
+
         // Plantillas: lo que el autor no ha fijado toma el valor de la plantilla; al ELEGIR una, se borra lo que define.
+        // 1.4: sin plantilla guardada, Report theme. Un estilo de la colección sin licencia (y fuera de la previa) se
+        // pinta con Report theme: el resultado gratuito.
         const objs: any = dv.metadata?.objects ?? {};
-        const tpl = String(objs?.style?.template ?? "classic");
-        this.applyTemplateDefaults(tpl, objs);
+        const tpl = String(objs?.style?.template ?? "report");
+        const tplPintado = COLECCION.indexOf(tpl) >= 0 && !this.permitir(PRO_STYLE) ? "report" : tpl;
+        this.applyTemplateDefaults(tplPintado, objs);
         if (this.editando && this.tplVisto !== null && this.tplVisto !== tpl) this.aplicarPlantilla(tpl);
         this.tplVisto = tpl;
 
@@ -774,8 +896,10 @@ export class Visual implements IVisual {
             }
         }
 
+        // fx: Power BI deja los colores de regla por fila en los objects de una columna de categoría.
+        const fxRows = (dv.categorical?.categories ?? []).map(c => (c as any).objects).find(o => Array.isArray(o));
         this.hierarchyManager.buildTree(dv, Boolean(s.hideBlank.value), (v, src) => this.labelOf(v, src),
-            measureValues, measureFormats, tooltipMeasureCols, highlightValues);
+            measureValues, measureFormats, tooltipMeasureCols, highlightValues, fxRows);
 
         // Restore filter state — only on first load (report open / bookmark restore).
         // After that, buildTree already saves/restores selectedKeys from in-memory nodeMap
@@ -791,29 +915,18 @@ export class Visual implements IVisual {
         } else if (!this.hasInitializedTree) {
             if (existingFilter) {
                 try {
-                    const filterValues = this.parseFilter(existingFilter);
-                    this.hierarchyManager.restoreFromFilter(filterValues);
+                    this.hierarchyManager.selectKeys(this.keysFromFilter(existingFilter));
                     this.hierarchyManager.expandSelectedAncestors();
                 } catch { /* ignore */ }
             }
             this.hasInitializedTree = true;
         } else {
-            // Marcadores y filtros limpiados desde fuera: se compara lo que Power BI tiene con lo que
-            // pintamos, y solo se toca cuando divergen. El eco de nuestro propio filtro ya se ha
-            // descartado arriba, asi que una divergencia aqui viene de fuera.
+            // Marcadores y filtros limpiados desde fuera: se compara el filtro que Power BI tiene con el que saldría de lo
+            // que pintamos, y solo se toca cuando divergen. Comparar filtros, no chips: "España y Madrid" en pantalla
+            // filtra solo Madrid, y eso no es una divergencia.
             try {
-                const filterValues = existingFilter
-                    ? this.parseFilter(existingFilter)
-                    : new Map<number, Set<string>>();
-                const enFiltro = new Set<string>();
-                filterValues.forEach((vals, lvl) => vals.forEach(v => enFiltro.add(lvl + "|" + v)));
-                const enPantalla = new Set(
-                    this.hierarchyManager.getSelectedNodes().map(n => n.level + "|" + valueKey(n.rawValue))
-                );
-                const iguales = enFiltro.size === enPantalla.size &&
-                    [...enFiltro].every(k => enPantalla.has(k));
-                if (!iguales) {
-                    this.hierarchyManager.restoreFromFilter(filterValues);
+                if (this.firmaFiltro(existingFilter) !== this.firmaFiltro(this.buildFilter())) {
+                    this.hierarchyManager.selectKeys(existingFilter ? this.keysFromFilter(existingFilter) : new Set<string>());
                     this.hierarchyManager.expandSelectedAncestors();
                 }
             } catch { /* ante la duda, dejar lo que hay en pantalla */ }
@@ -824,10 +937,11 @@ export class Visual implements IVisual {
             if (defaultSel === "first" && !this.firstDone) {
                 // Solo al abrir sin filtro: tras limpiar con ✕, Escape o un marcador sin selección, se queda limpio.
                 this.firstDone = true;
-                if (!existingFilter && this.hierarchyManager.applyDefaultSelection("first")) await this.applyFilter();
+                if (!existingFilter && this.hierarchyManager.applyDefaultSelection("first", Boolean(s.leafOnly?.value))) await this.applyFilter();
             } else if (defaultSel === "values") {
                 await this.applyDefaultValues(!!existingFilter);
             }
+            await this.asegurarSeleccion();
         }
 
         // La licencia ya esta resuelta y los ajustes poblados: es el momento de
@@ -835,9 +949,6 @@ export class Visual implements IVisual {
         // Estado de la previa ANTES de pintar: el render pregunta por el en cada punto
         // de bloqueo. Y las etiquetas se recalculan aqui en cada pasada, nunca se
         // acumulan: lo que se apaga tiene que dejar de aparecer en la marca.
-        this.previaPro = this.calcularPrevia();
-        this.etiquetasPro = this.isPro ? [] : this.attemptedProFeatures().labels;
-
         this.notifyProFeatureBlocked();
 
         this.render();
@@ -857,6 +968,28 @@ export class Visual implements IVisual {
         const tokens = txt.split(/[,;|]/).map(x => norm(x.trim())).filter(x => x);
         if (!this.hierarchyManager.selectValues(tokens, Boolean(s.multiSelect.value), Boolean(s.leafOnly?.value))) return;
         this.defaultSig = txt;
+        await this.applyFilter();
+    }
+
+    private forzarSeleccion(): boolean {
+        return Boolean(this.settings?.chipSettingsCard?.forceSelection?.value);
+    }
+
+    /**
+     * Forzar selección (1.4): sin nada seleccionado (informe nuevo, marcador sin selección, el valor ha desaparecido de
+     * los datos), se selecciona la selección por defecto si hay valores escritos, y si no el primer valor.
+     */
+    private async asegurarSeleccion(): Promise<void> {
+        if (!this.forzarSeleccion()) return;
+        const hm = this.hierarchyManager;
+        if (hm.getSelectedNodes().length > 0 || hm.roots.length === 0) return;
+        const s = this.settings.chipSettingsCard;
+        const leaf = Boolean(s.leafOnly?.value);
+        const txt = ((s.defaultSelection?.value as any)?.value === "values") ? String(s.defaultValues.value ?? "").trim() : "";
+        const tokens = txt.split(/[,;|]/).map(x => norm(x.trim())).filter(x => x);
+        if (!(tokens.length && hm.selectValues(tokens, Boolean(s.multiSelect.value), leaf))) {
+            if (!hm.applyDefaultSelection("first", leaf)) return;
+        }
         await this.applyFilter();
     }
 
@@ -885,8 +1018,24 @@ export class Visual implements IVisual {
 
     // ─── Plantillas ──────────────────────────────────────────────────────────
 
+    /** Report theme (1.4): los colores del tema del informe, como un visual nativo; su primer color de datos es el acento. */
+    private plantillaInforme(): Record<string, Record<string, string | number>> {
+        const pal: any = this.host.colorPalette;
+        const bg = pal?.background?.value ?? "#FFFFFF";
+        const fg = pal?.foreground?.value ?? "#252423";
+        const acento = pal?.getColor?.("csh-accent")?.value ?? "#2B6CB0";
+        const t = paletaColeccion(mezcla(bg, fg, 0.06), mezcla(bg, fg, 0.18), fg, acento);
+        t.searchSettings = { searchBg: bg, searchBorder: mezcla(bg, fg, 0.25), searchText: fg };
+        t.hierarchySettings = { resetBg: bg, resetBorder: mezcla(bg, fg, 0.25), resetText: mezcla(fg, bg, 0.25) };
+        return t;
+    }
+
+    private plantilla(nombre: string): Record<string, Record<string, string | number>> {
+        return nombre === "report" ? this.plantillaInforme() : (TEMPLATES[nombre] ?? {});
+    }
+
     private applyTemplateDefaults(tpl: string, objs: any): void {
-        const tp = TEMPLATES[tpl];
+        const tp = this.plantilla(tpl);
         if (!tp) return;
         Object.keys(tp).forEach(obj => {
             const card: any = this.settings.cards.find((c: any) => c.name === obj);
@@ -902,7 +1051,7 @@ export class Visual implements IVisual {
 
     /** Al ELEGIR una plantilla se borran los ajustes guardados que ella define, para que se vea. */
     private aplicarPlantilla(nombre: string): void {
-        const tp = TEMPLATES[nombre] ?? {};
+        const tp = this.plantilla(nombre);
         const remove: any[] = Object.keys(tp).map(obj => ({
             objectName: obj, selector: null,
             properties: Object.keys(tp[obj]).reduce((acc: any, p) => { acc[p] = null; return acc; }, {})
@@ -922,12 +1071,11 @@ export class Visual implements IVisual {
         const vp = this.lastViewport;
         const w = vp?.width || 0, h = vp?.height || 0;
         const size = (w >= 560 && h >= 300) ? "l" : (w >= 320 && h >= 200) ? "m" : "s";
-        const pal: any = this.host.colorPalette;
-        const hc = !!pal?.isHighContrast;
-        const fg = hc ? (pal.foreground?.value || "#FFFFFF") : "";
+        const hc = !!this.hc;
+        const fg = this.hc ? this.hc.fg : "";
         const el = document.createElement("div");
         el.className = "csh-landing csh-landing-" + size;
-        if (hc) el.style.background = pal.background?.value || "#000000";
+        if (this.hc) el.style.background = this.hc.bg;
         const mk = (tag: string, cls?: string, text?: string): HTMLElement => {
             const n = document.createElement(tag);
             if (cls) n.className = cls;
@@ -985,7 +1133,7 @@ export class Visual implements IVisual {
             const chip = mk("span", "cl-chip", "Pro");
             if (hc) { chip.style.background = "transparent"; chip.style.border = "1px solid " + fg; }
             pro.appendChild(chip);
-            pro.appendChild(mk("span", "", this.t("Landing_Pro", "Search, drop-down mode and colour by value — try them on your data while you edit.")));
+            pro.appendChild(mk("span", "", this.t("Landing_Pro", "Search, drop-down mode, colour by value and six collection styles — try them on your data while you edit.")));
             pasos.appendChild(pro);
         }
         cols.appendChild(pasos);
@@ -1021,6 +1169,7 @@ export class Visual implements IVisual {
 
     private renderChipMode(): void {
         if (!this.dataView || !this.settings) return;
+        this.calcularEscala();
         const hm = this.settings?.heatmapSettingsCard;
         this.rangoHeatmap = (this.permitir(PRO_HEATMAP) && hm && Boolean(hm.showHeatmap.value))
             ? this.rangoPorNivel()
@@ -1032,7 +1181,7 @@ export class Visual implements IVisual {
         const barWasFocused = hadFocus && active.classList.contains("csh-bar");
         const prevScroll = (this.target.querySelector(".csh-scroll") as HTMLElement)?.scrollTop ?? 0;
 
-        const isHC   = this.host.colorPalette.isHighContrast;
+        const isHC   = !!this.hc;
         const s      = this.settings.chipSettingsCard;
         const hs     = this.settings.hierarchySettingsCard;
         const ss     = this.settings.searchSettingsCard;
@@ -1049,7 +1198,8 @@ export class Visual implements IVisual {
         // Botón de limpiar (✕), como en Chip Slicer: junto a la barra del desplegable, junto al buscador o, si no hay
         // ninguno, flotando arriba a la derecha. Solo cuando hay algo seleccionado (o en modo formato, para elegirlo).
         const hasSel = this.hierarchyManager.getSelectedNodes().length > 0;
-        const showClear = Boolean(hs.showReset.value) && (hasSel || this.formatMode);
+        const forzar = this.forzarSeleccion();
+        const showClear = Boolean(hs.showReset.value) && !forzar && (hasSel || this.formatMode);
         let clearPlaced = false;
         const conBuscador = Boolean(ss.showSearch.value) && this.permitir(PRO_SEARCH);
         if (conBuscador) {
@@ -1080,10 +1230,7 @@ export class Visual implements IVisual {
             if (showClear && !clearPlaced) { fila.appendChild(this.buildResetButton(isHC)); clearPlaced = true; }
             root.appendChild(fila);
             if (this.popupOpen) {
-                if (isHC) {
-                    const pal: any = this.host.colorPalette;
-                    Object.assign(body.style, { background: pal.background?.value || "#000", borderColor: pal.foreground?.value || "#FFF" });
-                }
+                if (this.hc) Object.assign(body.style, { background: this.hc.bg, borderColor: this.hc.fg });
                 root.appendChild(body);
             }
         } else {
@@ -1095,7 +1242,7 @@ export class Visual implements IVisual {
             root.appendChild(b);
         }
         // Sin barra ni buscador, se reserva el hueco del botón flotante para que no tape chips.
-        if (Boolean(hs.showReset.value) && !popup && !conBuscador) root.classList.add("reserve-clear");
+        if (Boolean(hs.showReset.value) && !forzar && !popup && !conBuscador) root.classList.add("reserve-clear");
 
         this.vaciar(this.target);
         this.target.appendChild(root);
@@ -1141,7 +1288,7 @@ export class Visual implements IVisual {
         const lbl = document.createElement("span");
         lbl.className = "csh-bar-lbl";
         lbl.textContent = String(ps.label.value || "") || this.levelNames();
-        const sel = this.hierarchyManager.getSelectedNodes();
+        const sel = this.hierarchyManager.effectiveNodes();
         const sum = document.createElement("span");
         sum.className = "csh-bar-sum";
         sum.textContent = sel.length === 0 ? ((s.selectAllLabel.value as string) || this.t("All", "All"))
@@ -1152,11 +1299,8 @@ export class Visual implements IVisual {
         car.textContent = this.popupOpen ? "▴" : "▾";
         car.setAttribute("aria-hidden", "true");
         bar.appendChild(lbl); bar.appendChild(sum); bar.appendChild(car);
-        bar.style.fontSize = `${s.fontSize.value}px`;
-        if (isHC) {
-            const pal: any = this.host.colorPalette;
-            Object.assign(bar.style, { background: pal.background?.value || "#000", color: pal.foreground?.value || "#FFF", borderColor: pal.foreground?.value || "#FFF" });
-        }
+        bar.style.fontSize = `${this.fsz(s.fontSize.value as number)}px`;
+        if (this.hc) Object.assign(bar.style, { background: this.hc.bg, color: this.hc.fg, borderColor: this.hc.fg });
         bar.addEventListener("click", (e) => {
             e.stopPropagation();
             if (this.formatMode) return;
@@ -1180,10 +1324,10 @@ export class Visual implements IVisual {
         input.value = this.searchQuery;
         input.style.cssText = `
             width:100%; padding:6px 28px 6px 10px; border-radius:6px; box-sizing:border-box;
-            border:1px solid ${isHC ? "ButtonText" : (ss.searchBorder.value?.value ?? "#D1D5DB")};
-            background:${isHC ? "ButtonFace" : (ss.searchBg.value?.value ?? "#FFFFFF")};
-            color:${isHC ? "ButtonText" : (ss.searchText.value?.value ?? "#374151")};
-            font-size:13px;
+            border:1px solid ${this.hc ? this.hc.fg : (ss.searchBorder.value?.value ?? "#D1D5DB")};
+            background:${this.hc ? this.hc.bg : (ss.searchBg.value?.value ?? "#FFFFFF")};
+            color:${this.hc ? this.hc.fg : (ss.searchText.value?.value ?? "#374151")};
+            font-size:${this.fsz(13)}px;
         `;
         input.addEventListener("input", () => { this.searchQuery = input.value; this.renderChipMode(); });
         input.addEventListener("keydown", (e: KeyboardEvent) => {
@@ -1258,7 +1402,7 @@ export class Visual implements IVisual {
         const s  = this.settings.chipSettingsCard;
         const hs = this.settings.hierarchySettingsCard;
         const indentSize   = hs.indentSize.value as number;
-        const showSelectAll = Boolean(s.showSelectAll.value);
+        const showSelectAll = Boolean(s.showSelectAll.value) && !this.forzarSeleccion();
 
         if (layout === "vertical") {
             if (depth === 0 && showSelectAll) {
@@ -1414,10 +1558,13 @@ export class Visual implements IVisual {
         chip.type = "button";
         chip.className = "csh-chip";
         chip.dataset.key = node.key;
-        chip.setAttribute("aria-pressed", String(node.isSelected));
+        // 1.4: un chip seleccionado con algún hijo seleccionado no filtra entero (filtra el hijo): se pinta como padre
+        // de la selección y se anuncia como "mixed", para que España entera y Francia-solo-Auvergne no se vean iguales.
+        const refinado = node.isSelected && node.isParentOfSelection;
+        chip.setAttribute("aria-pressed", refinado ? "mixed" : String(node.isSelected));
         chip.setAttribute("data-o", "chips");
         if (!node.isLeaf) chip.setAttribute("aria-expanded", String(node.isExpanded));
-        chip.style.cssText = this.buildChipStyle(isHC, node.isSelected, node.isParentOfSelection, node.level);
+        chip.style.cssText = this.buildChipStyle(isHC, node.isSelected && !refinado, node.isParentOfSelection, node.level, node.fx);
         // Filter-in: cuando otro visual resalta, los chips que quedan fuera se atenuan.
         if (!node.inHighlight) chip.style.opacity = "0.35";
 
@@ -1461,13 +1608,13 @@ export class Visual implements IVisual {
             const img = document.createElement("img");
             img.src = node.imageUrl; // safe: validated as data:image/* URI
             img.alt = "";
-            img.style.cssText = `height:${is.imageHeight.value}px;border-radius:${is.imageRadius.value}px;object-fit:cover;flex-shrink:0;`;
+            img.style.cssText = `height:${Math.round((Number(is.imageHeight.value) || 24) * this.escala)}px;border-radius:${is.imageRadius.value}px;object-fit:cover;flex-shrink:0;`;
             img.onerror = () => { img.style.display = "none"; };
             if (imgPos === "above") {
                 chip.style.flexDirection = "column";
                 chip.style.alignItems = "center";
                 chip.style.height = "auto";
-                chip.style.padding = `4px ${s.chipPaddingH.value}px`;
+                chip.style.padding = `4px ${Math.round((Number(s.chipPaddingH.value) || 0) * this.escala)}px`;
             } else {
                 chip.style.flexDirection = "row";
                 chip.style.alignItems = "center";
@@ -1482,8 +1629,8 @@ export class Visual implements IVisual {
         let badgeText = "";
         if (vs && Boolean(vs.showValue?.value) && node.measureValue !== null && node.measureValue !== undefined) {
             const fmt     = (vs.valueFormat?.value as any)?.value ?? "compact";
-            const badgeBg = isHC ? "ButtonFace" : (vs.valueBg.value?.value ?? "#E5E7EB");
-            const badgeFg = isHC ? "ButtonText" : (vs.valueText.value?.value ?? "#374151");
+            const badgeBg = this.hc ? this.hc.bg : (vs.valueBg.value?.value ?? "#E5E7EB");
+            const badgeFg = this.hc ? this.hc.fg : (vs.valueText.value?.value ?? "#374151");
             const badge   = document.createElement("span");
             badge.className = "csh-badge";
             badge.setAttribute("data-o", "badge");
@@ -1491,7 +1638,7 @@ export class Visual implements IVisual {
             badge.textContent = badgeText;
             badge.style.cssText = `
                 background:${badgeBg}; color:${badgeFg};
-                font-size:${vs.valueFontSize.value}px;
+                font-size:${this.fsz(vs.valueFontSize.value as number)}px;${this.hc ? `border:1px solid ${this.hc.fg};` : ""}
                 border-radius:${vs.valueRadius.value}px;
                 padding:0 ${vs.valuePaddingH.value}px;
             `;
@@ -1526,7 +1673,7 @@ export class Visual implements IVisual {
             this.focusKey = node.key;
             const cs = this.settings.chipSettingsCard;
             const multiSelect = Boolean(cs.multiSelect.value) || e.ctrlKey || e.metaKey;
-            this.hierarchyManager.toggleSelect(node.key, multiSelect, Boolean(cs.leafOnly?.value));
+            this.hierarchyManager.toggleSelect(node.key, multiSelect, Boolean(cs.leafOnly?.value), this.forzarSeleccion());
             await this.applyFilter();
             // En el desplegable, una selección simple de una hoja lo cierra, como un desplegable nativo.
             if (this.popupOn() && !multiSelect && node.isLeaf) this.popupOpen = false;
@@ -1558,7 +1705,7 @@ export class Visual implements IVisual {
                 (this.target.querySelector(".csh-bar") as HTMLElement)?.focus();
                 return;
             }
-            if (cur && this.hierarchyManager.getSelectedNodes().length && this.interactionsAllowed() && !this.formatMode) {
+            if (cur && !this.forzarSeleccion() && this.hierarchyManager.getSelectedNodes().length && this.interactionsAllowed() && !this.formatMode) {
                 e.preventDefault();
                 this.hierarchyManager.clearAll();
                 void this.applyFilter().then(() => this.renderChipMode());
@@ -1683,36 +1830,43 @@ export class Visual implements IVisual {
         });
     }
 
-    private buildChipStyle(isHC: boolean, isActive: boolean, isParent: boolean, level: number): string {
+    private buildChipStyle(isHC: boolean, isActive: boolean, isParent: boolean, level: number, fx?: Record<string, string>): string {
         const s  = this.settings.chipSettingsCard;
-        const h  = s.chipHeight.value as number;
+        const h  = this.altoChip();
         const r  = s.chipRadius.value as number;
-        const fs = s.fontSize.value as number;
-        const ph = s.chipPaddingH.value as number;
+        const fs = this.fsz(s.fontSize.value as number);
+        // El relleno lateral encoge con el slicer bajo, como el texto.
+        const ph = Math.round((Number(s.chipPaddingH.value) || 0) * this.escala);
 
         let bg: string, border: string, text: string;
 
-        if (isHC) {
-            bg     = isActive ? "Highlight" : "ButtonFace";
-            border = "ButtonText";
-            text   = isActive ? "HighlightText" : "ButtonText";
+        if (isHC && this.hc) {
+            // El alto contraste gana a todo, reglas fx incluidas.
+            bg     = isActive ? this.hc.sel : this.hc.bg;
+            border = this.hc.fg;
+            text   = isActive ? this.hc.bg : this.hc.fg;
         } else {
             const colors = level === 2 ? this.settings.level2ColorsCard
                          : level === 3 ? this.settings.level3ColorsCard
                          : this.settings.level1ColorsCard;
-            if (isActive) {
-                bg     = colors.activeBg.value?.value     ?? "#378ADD";
-                border = colors.activeBorder.value?.value ?? "#378ADD";
-                text   = colors.activeText.value?.value   ?? "#FFFFFF";
-            } else if (isParent) {
+            if (isParent && !isActive) {
                 const cX: any = level === 2 ? this.settings.level2ColorsCard : this.settings.level1ColorsCard;
                 bg     = cX.parentBg?.value?.value     ?? "#D6EBFA";
                 border = cX.parentBorder?.value?.value  ?? "#378ADD";
                 text   = cX.parentText?.value?.value    ?? "#1A5FA8";
             } else {
-                bg     = colors.defaultBg.value?.value     ?? "#F3F4F6";
-                border = colors.defaultBorder.value?.value ?? "#E5E7EB";
-                text   = colors.defaultText.value?.value   ?? "#374151";
+                const fijoBg    = (isActive ? colors.activeBg.value?.value : colors.defaultBg.value?.value) ?? (isActive ? "#378ADD" : "#F3F4F6");
+                const fijoBorde = (isActive ? colors.activeBorder.value?.value : colors.defaultBorder.value?.value) ?? (isActive ? "#378ADD" : "#E5E7EB");
+                const fijoTexto = (isActive ? colors.activeText.value?.value : colors.defaultText.value?.value) ?? (isActive ? "#FFFFFF" : "#374151");
+                // fx (1.4): la regla gana al color fijo y a la plantilla.
+                const fxBg = fx?.[isActive ? "activeBg" : "defaultBg"];
+                const fxTexto = fx?.[isActive ? "activeText" : "defaultText"];
+                bg = fxBg || fijoBg;
+                // Un borde que era igual que el fondo fijo sigue al fondo de la regla.
+                border = fxBg && String(fijoBorde).toLowerCase() === String(fijoBg).toLowerCase() ? fxBg : fijoBorde;
+                text = fxTexto || fijoTexto;
+                // Con regla de fondo y sin regla de texto, el texto pasa a negro o blanco si no se leería.
+                if (fxBg && !fxTexto && /^#[0-9a-f]{3,8}$/i.test(bg) && /^#[0-9a-f]{3,8}$/i.test(text) && contraste(text, bg) < 3) text = textoSobre(bg);
             }
         }
 
@@ -1766,8 +1920,7 @@ export class Visual implements IVisual {
     private buildResetButton(isHC: boolean): HTMLElement {
         const hs = this.settings.hierarchySettingsCard;
         const label  = (hs.resetLabel.value as string) || this.t("UI_Clear", "Clear selection");
-        const pal: any = this.host.colorPalette;
-        const fgHC = pal?.foreground?.value ?? "#FFFFFF";
+        const fgHC = this.hc?.fg ?? "#FFFFFF";
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "csh-clear";
@@ -1807,14 +1960,13 @@ export class Visual implements IVisual {
         const vp = this.lastViewport;
         if (!vp || vp.width < 320 || vp.height < 170) return;
         if (this.popupOn() && !this.popupOpen) return;
-        const pal: any = this.host.colorPalette;
-        const azul = isHC ? (pal.foregroundSelected?.value || "#FFFF00") : "#2B6CB0";
-        const fg = isHC ? (pal.foreground?.value || "#FFF") : "";
+        const azul = this.hc ? this.hc.sel : "#2B6CB0";
+        const fg = this.hc ? this.hc.fg : "";
         const g = document.createElement("div");
         g.className = "csh-guide";
         g.setAttribute("role", "region");
-        g.setAttribute("aria-label", this.t("Guide_Title", "Setup tips"));
-        if (isHC) Object.assign(g.style, { background: pal.background?.value || "#000", color: fg, borderColor: azul });
+        g.setAttribute("aria-label", this.t("Guide_Title", "Setup guide"));
+        if (this.hc) Object.assign(g.style, { background: this.hc.bg, color: fg, borderColor: azul });
         g.onclick = e => e.stopPropagation();
         g.onkeydown = e => e.stopPropagation();
         const fila = (titulo: string) => {
@@ -1834,13 +1986,15 @@ export class Visual implements IVisual {
             b.textContent = texto;
             b.setAttribute("aria-pressed", String(on));
             b.style.borderColor = azul;
-            if (on) { b.style.background = azul; b.style.color = isHC ? (pal.background?.value || "#000") : "#FFFFFF"; } else b.style.color = azul;
+            if (on) { b.style.background = azul; b.style.color = this.hc ? this.hc.bg : "#FFFFFF"; } else b.style.color = azul;
             b.addEventListener("click", accion);
             f.appendChild(b);
         };
         const f1 = fila(this.t("Guide_TryStyle", "Try a style:"));
-        const actual = String((this.settings.styleCard.template.value as any)?.value ?? "classic");
-        ([["classic", "Classic"], ["outline", "Outline"], ["soft", "Soft"], ["square", "Square"], ["mono", "One colour"], ["dark", "Dark"]] as [string, string][])
+        const actual = String((this.settings.styleCard.template.value as any)?.value ?? "report");
+        // Report theme, Classic y los seis estilos de la colección (Pro: sin licencia se prueban bajo la marca de agua).
+        ([["report", "Report theme"], ["classic", "Classic"], ["boardroom", "Boardroom (Pro)"], ["ledger", "Ledger (Pro)"], ["editorial", "Editorial (Pro)"],
+          ["signal", "Signal (Pro)"], ["aurora", "Aurora (Pro)"], ["terrace", "Terrace (Pro)"]] as [string, string][])
             .forEach(([v, d]) => boton(f1, this.t("Enum_" + v, d), v === actual, () => this.persistir("style", { template: v })));
         const objs: any = this.dataView?.metadata?.objects ?? {};
         const f2 = fila(this.isPro ? this.t("Guide_ProOn", "Pro:") : this.t("Guide_TryPro", "Try Pro:"));
@@ -1858,7 +2012,7 @@ export class Visual implements IVisual {
         x.type = "button";
         x.className = "csh-g-close";
         x.textContent = "✕";
-        x.title = this.t("Guide_Close", "Hide tips (Format → Style template)");
+        x.title = this.t("Guide_Close", "Hide the guide (Format → Style template)");
         x.setAttribute("aria-label", x.title);
         if (isHC) x.style.color = fg;
         x.addEventListener("click", () => this.persistir("style", { guide: false }));
@@ -1873,60 +2027,97 @@ export class Visual implements IVisual {
         // la seleccion anterior, deshaciendo el clic del usuario.
         this.pendingSelfFilter = true;
         this.pendingSince = Date.now();
-        const selected = this.hierarchyManager.getSelectedNodes();
         if (!this.dataView) return;
-
-        if (selected.length === 0) {
+        const filter = this.buildFilter();
+        if (!filter) {
             await this.host.applyJsonFilter(null as any, "general", "filter", powerbi.FilterAction.remove);
             return;
         }
-
-        // Group selected nodes by level; keep the source column reference from the node itself
-        const byLevel: Map<number, { values: powerbi.PrimitiveValue[], source: powerbi.DataViewMetadataColumn }> = new Map();
-        for (const n of selected) {
-            if (!byLevel.has(n.level)) byLevel.set(n.level, { values: [], source: n.source });
-            byLevel.get(n.level)!.values.push(n.rawValue);
-        }
-
-        // Apply filter for the deepest level with selections
-        const primaryLevel = Math.max(...Array.from(byLevel.keys()));
-        const entry = byLevel.get(primaryLevel)!;
-
-        /* eslint-disable powerbi-visuals/no-http-string */
-        const filter: any = {
-            $schema: "http://powerbi.com/product/schema#basic", // required literal value of the IBasicFilter schema identifier, not a network call
-            /* eslint-enable powerbi-visuals/no-http-string */
-            target: filterTarget(entry.source),
-            filterType: 1,
-            operator: "In",
-            // Valores con su tipo original: "08001" sigue siendo texto y las fechas, fechas.
-            values: entry.values.map(v => v instanceof Date ? v.toJSON() : v),
-            requireSingleSelection: false
-        };
-
         await this.host.applyJsonFilter(filter, "general", "filter", powerbi.FilterAction.merge);
     }
 
-    private parseFilter(filter: any): Map<number, Set<string>> {
-        const result: Map<number, Set<string>> = new Map();
-        if (filter?.values && Array.isArray(filter.values)) {
-            const cats = this.dataView?.categorical?.categories;
-            let level = 1;
-            if (cats) {
-                let catIndex = 0; // counts only "categories" role columns (not images)
-                for (const cat of cats) {
-                    const roles = cat.source.roles as Record<string, boolean>;
-                    if (!roles["categories"]) continue; // skip image columns
-                    catIndex++;
-                    if (sameTarget(filterTarget(cat.source), filter.target)) {
-                        level = catIndex; // position in categories role = level number
-                        break;
-                    }
-                }
-            }
-            result.set(level, new Set<string>(filter.values.map((v: any) => valueKey(v))));
+    /**
+     * El filtro de la selección (1.4).
+     *
+     * Filtran los chips seleccionados sin descendiente seleccionado. Si son todos del mismo nivel, filtro básico sobre esa
+     * columna, como hasta 1.3 (los marcadores y la sincronización de slicers lo siguen leyendo igual). Si hay niveles
+     * distintos -toda España y Lyon-, filtro de tuplas sobre las columnas de los niveles 1..n: una tupla por camino de los
+     * datos que cae dentro de algún chip. Hasta 1.3 solo filtraba el nivel más profundo y España se perdía.
+     */
+    private buildFilter(): any {
+        const hm = this.hierarchyManager;
+        const efectivos = hm.effectiveNodes();
+        if (!efectivos.length || !hm.levelCols.length) return null;
+        const niveles = new Set(efectivos.map(n => n.level));
+        const fecha = (v: unknown) => v instanceof Date ? v.toJSON() : v;
+        if (niveles.size === 1) {
+            /* eslint-disable powerbi-visuals/no-http-string */
+            return {
+                $schema: "http://powerbi.com/product/schema#basic", // required literal value of the IBasicFilter schema identifier, not a network call
+                /* eslint-enable powerbi-visuals/no-http-string */
+                target: filterTarget(efectivos[0].source),
+                filterType: 1,
+                operator: "In",
+                // Valores con su tipo original: "08001" sigue siendo texto y las fechas, fechas.
+                values: efectivos.map(n => fecha(n.rawValue)),
+                requireSingleSelection: false
+            };
         }
-        return result;
+        const hondo = Math.max(...Array.from(niveles));
+        const claves = new Set(efectivos.map(n => n.key));
+        const filas = hm.levelCols[0].values.length;
+        const vistos = new Set<string>();
+        const tuplas: { value: unknown }[][] = [];
+        for (let i = 0; i < filas; i++) {
+            if (!hm.pathKeys(i, hondo).some(k => claves.has(k))) continue;
+            const vals = hm.levelCols.slice(0, hondo).map(c => fecha(c.values[i]));
+            const firma = vals.map(valueKey).join("\u0001");
+            if (vistos.has(firma)) continue;
+            vistos.add(firma);
+            tuplas.push(vals.map(v => ({ value: v })));
+        }
+        /* eslint-disable powerbi-visuals/no-http-string */
+        return {
+            $schema: "http://powerbi.com/product/schema#tuple", // required literal value of the ITupleFilter schema identifier, not a network call
+            /* eslint-enable powerbi-visuals/no-http-string */
+            target: hm.levelCols.slice(0, hondo).map(c => filterTarget(c.source)),
+            filterType: 6,
+            operator: "In",
+            values: tuplas
+        };
+    }
+
+    /** Firma comparable de un filtro (básico o de tuplas), sin depender del orden. */
+    private firmaFiltro(f: any): string {
+        if (!f) return "";
+        const t = (x: any) => [x?.table, x?.column ?? "", x?.hierarchy ?? "", x?.hierarchyLevel ?? ""].join("|");
+        if (Array.isArray(f.target)) {
+            const tuplas = (f.values ?? []).map((tu: any[]) => (tu ?? []).map(e => valueKey(e?.value)).join("\u0001")).sort();
+            return "T" + f.target.map(t).join("¦") + "#" + tuplas.join("\u0002");
+        }
+        return "B" + t(f.target) + "#" + (f.values ?? []).map((v: unknown) => valueKey(v)).sort().join("\u0002");
+    }
+
+    /** Del filtro guardado (marcador, informe abierto, otro slicer sincronizado) a los chips que hay que marcar. */
+    private keysFromFilter(filter: any): Set<string> {
+        const hm = this.hierarchyManager;
+        const cols = hm.levelCols;
+        const out = new Set<string>();
+        if (!filter || !Array.isArray(filter.values)) return out;
+        if (Array.isArray(filter.target)) {
+            // Tuplas: cada destino a su nivel. Solo se lee si son los niveles 1..n en orden, que es como las escribe 1.4.
+            const ok = filter.target.length <= cols.length && filter.target.every((tg: any, i: number) => sameTarget(filterTarget(cols[i].source), tg));
+            if (!ok) return out;
+            const caminos = new Set<string>();
+            filter.values.forEach((tu: any[]) => { const k = hm.keyOfTuple((tu ?? []).map(e => e?.value)); if (k) caminos.add(k); });
+            return hm.keysCovering(caminos);
+        }
+        // Básico: todos los chips de ese nivel con esos valores (como hasta 1.3).
+        let level = 1;
+        cols.forEach((c, i) => { if (sameTarget(filterTarget(c.source), filter.target)) level = i + 1; });
+        const vals = new Set<string>(filter.values.map((v: any) => valueKey(v)));
+        hm.allNodes().forEach(n => { if (n.level === level && vals.has(valueKey(n.rawValue))) out.add(n.key); });
+        return out;
     }
 
     // ─── ON-OBJECT ────────────────────────────────────────────────────────────

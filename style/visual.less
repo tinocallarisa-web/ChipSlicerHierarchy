@@ -1,3 +1,4 @@
+@import (less) "comun/watermark.less";
 /*
  *  Chip Slicer Hierarchy — visual.less
  *  © 2026 TCViz
@@ -61,11 +62,11 @@
         .csh-exp:hover { opacity: 1; }
         &:hover { filter: brightness(0.94); }
         &:active { filter: brightness(0.86); }
-        &:focus-visible { outline: 2px solid var(--csh-focus, #005A9E); outline-offset: 2px; }
+        &:focus-visible { outline: var(--csh-focus-w, 2px) solid var(--csh-focus, #005A9E); outline-offset: 2px; }
     }
 
     .csh-search { position: relative; display: flex; align-items: center; flex-shrink: 0; }
-    .csh-search input:focus-visible { outline: 2px solid var(--csh-focus, #005A9E); outline-offset: 1px; }
+    .csh-search input:focus-visible { outline: var(--csh-focus-w, 2px) solid var(--csh-focus, #005A9E); outline-offset: 1px; }
     .csh-search-clr {
         position: absolute; right: 6px; border: none; background: transparent; cursor: pointer;
         color: #9CA3AF; font-size: 16px; line-height: 1; padding: 0 2px;
@@ -77,7 +78,7 @@
         color: #605E5C; font-size: 11px; line-height: 1; cursor: pointer; padding: 0;
         &:hover:not(:disabled) { filter: brightness(0.94); }
         &:disabled { opacity: 0.35; cursor: default; }
-        &:focus-visible { outline: 2px solid var(--csh-focus, #005A9E); outline-offset: 1px; }
+        &:focus-visible { outline: var(--csh-focus-w, 2px) solid var(--csh-focus, #005A9E); outline-offset: 1px; }
     }
     .csh-clear-float { position: absolute; top: 6px; right: 6px; z-index: 5; }
     .csh-root.reserve-clear .csh-scroll { padding-right: 30px; }
@@ -92,7 +93,7 @@
         .csh-bar-sum { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0.8; }
         .csh-bar-car { flex-shrink: 0; opacity: 0.7; }
         &.open { border-color: #2B6CB0; }
-        &:focus-visible { outline: 2px solid var(--csh-focus, #005A9E); outline-offset: 1px; }
+        &:focus-visible { outline: var(--csh-focus-w, 2px) solid var(--csh-focus, #005A9E); outline-offset: 1px; }
     }
 
     // Consejos de configuración (solo editando)
@@ -105,7 +106,7 @@
         .csh-g-lbl { font-weight: 600; margin-right: 2px; }
         .csh-g-btn { border: 1px solid; border-radius: 999px; background: transparent; padding: 2px 9px; font: inherit; cursor: pointer; }
         .csh-g-close { position: absolute; top: 4px; right: 6px; border: none; background: transparent; cursor: pointer; color: #605E5C; font-size: 12px; }
-        button:focus-visible { outline: 2px solid var(--csh-focus, #005A9E); outline-offset: 1px; }
+        button:focus-visible { outline: var(--csh-focus-w, 2px) solid var(--csh-focus, #005A9E); outline-offset: 1px; }
     }
 
     // Pantalla de inicio (serie TCViz)
@@ -127,11 +128,11 @@
         .cl-links { display: grid; gap: 7px; }
         .cl-card { display: flex; align-items: center; gap: 9px; padding: 7px 10px; border: 1px solid #E1DFDD; border-radius: 6px; background: #F7F6F3; color: #252423; text-decoration: none; font-size: 13.5px; cursor: pointer; }
         .cl-card:hover { border-color: #2B6CB0; }
-        .cl-card:focus-visible { border-color: #2B6CB0; outline: 2px solid var(--csh-focus, #005A9E); outline-offset: 1px; }
+        .cl-card:focus-visible { border-color: #2B6CB0; outline: var(--csh-focus-w, 2px) solid var(--csh-focus, #005A9E); outline-offset: 1px; }
         .cl-sub { margin-left: auto; color: #8A8886; font-size: 11px; }
         .cl-a { color: #2B6CB0; font-weight: 600; text-decoration: none; cursor: pointer; font-size: 12px; }
         .cl-a:hover { text-decoration: underline; }
-        .cl-a:focus-visible { text-decoration: underline; outline: 2px solid var(--csh-focus, #005A9E); outline-offset: 1px; }
+        .cl-a:focus-visible { text-decoration: underline; outline: var(--csh-focus-w, 2px) solid var(--csh-focus, #005A9E); outline-offset: 1px; }
         .cl-do { margin: 0; font-size: 12px; line-height: 1.45; }
     }
     .csh-landing-m {
