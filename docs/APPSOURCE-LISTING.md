@@ -33,6 +33,7 @@ WHAT YOU GET (FREE)
 • Colours per level for inactive, active and the ancestors of the selection, with conditional formatting (fx)
 • A measure on each chip, in the model's own format (dynamic format strings included)
 • Optional image on each chip, from images embedded in your model
+• Tooltips with extra fields, and report page tooltips filtered to the chip
 • Clear button (✕) and an "All" chip
 • Default selection: the first value, or the values you type ("Spain, France")
 • Report theme template (the default) plus Classic, Outline, Soft, Square, One colour and Dark

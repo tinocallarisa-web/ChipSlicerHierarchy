@@ -119,6 +119,8 @@ interface HierarchyNode {
     fx: Record<string, string>;
     /** Ya ha pasado alguna fila (para la unanimidad de fx). */
     fxVisto: boolean;
+    /** Primera fila del chip: su camino da la identidad del tooltip (páginas de tooltip filtradas al chip). */
+    fila: number;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -226,7 +228,7 @@ class HierarchyManager {
                         // esta resaltada.
                         inHighlight: false,
                         measureValue: null, formatString: measureFormats?.[i], tooltipFields: [],
-                        fx: {}, fxVisto: false
+                        fx: {}, fxVisto: false, fila: i
                     };
                     this.nodeMap.set(key, node);
                     if (parentNode) {
@@ -1807,6 +1809,19 @@ export class Visual implements IVisual {
         return items;
     }
 
+    /**
+     * Identidad del chip para el tooltip: las columnas de los niveles 1..n con los valores de su camino. Con ella una
+     * página de tooltip del informe se filtra al chip (España, o España › Cataluña), como en un visual nativo.
+     */
+    private identidadTooltip(node: HierarchyNode): powerbi.visuals.ISelectionId[] {
+        try {
+            const cols = this.hierarchyManager.levelCols;
+            let b = this.host.createSelectionIdBuilder();
+            for (let l = 0; l < node.level && l < cols.length; l++) b = b.withCategory(cols[l], node.fila);
+            return [b.createSelectionId()];
+        } catch { return []; }
+    }
+
     private attachTooltip(el: HTMLElement, node: HierarchyNode): void {
         // mouseenter fires ONCE per chip entry — do the (relatively) expensive item build
         // and the full show() call here only. mousemove just repositions it: calling show()
@@ -1814,7 +1829,7 @@ export class Visual implements IVisual {
         el.addEventListener("mouseenter", (event: MouseEvent) => {
             if (this.formatMode) return;
             this.host.tooltipService.show({
-                dataItems: this.buildTooltipItems(node), identities: [],
+                dataItems: this.buildTooltipItems(node), identities: this.identidadTooltip(node),
                 coordinates: [event.clientX, event.clientY], isTouchEvent: false
             });
         });

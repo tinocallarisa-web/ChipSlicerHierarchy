@@ -37,6 +37,11 @@ All notable changes to Chip Slicer Hierarchy are documented here.
 - The "Pro preview" watermark is the common one of the TCViz collection.
 - High contrast wins over fx rules and templates.
 
+### Fixed
+
+- **Report page tooltips** are filtered to the chip under the pointer: the tooltip now carries the chip's path
+  (Spain, or Spain › Catalonia). Until 1.3 a tooltip page received no context.
+
 ---
 
 ## [1.3.0.0] - 2026-10-22

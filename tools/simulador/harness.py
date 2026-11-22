@@ -28,6 +28,8 @@ window.powerbi = { visuals: { plugins: {} }, extensibility: {}, FilterAction: { 
   eventService: { renderingStarted(){ __ev.push('S'); }, renderingFinished(){ __ev.push('F'); }, renderingFailed(o,m){ __ev.push('X'); console.error('FAILED', m); } },
   createSelectionManager(){ return { select(){ return Promise.resolve([]); }, clear(){ return Promise.resolve(); }, getSelectionIds(){ return []; },
      hasSelection(){ return false; }, registerOnSelectCallback(cb){ window.__onSel = cb; }, showContextMenu(){ return Promise.resolve(); } }; },
+  createSelectionIdBuilder(){ const k=[]; return { withCategory(c,i){ k.push(c.source.queryName+'='+c.values[i]); return this; },
+     withMeasure(){ return this; }, withSeries(){ return this; }, createSelectionId(){ const key=k.join('|'); return { key, getKey(){return key;}, equals(o){return o&&o.key===key;} }; } }; },
   createLocalizationManager(){ return { getDisplayName(k){ return k; } }; },
   tooltipService: { enabled(){ return true; }, show(o){ window.__tip = o; }, move(o){}, hide(){} },
   subSelectionService: { subSelect(){}, updateRegionOutlines(){} },
@@ -293,6 +295,14 @@ async def main():
         else:
             check("Pro: Boardroom sin marca de agua", spain["bg"] == rgb("#16263D") and not marca, f"{spain['bg']} {marca}")
         await eventos(pg, "estilos")
+        await pg.close()
+
+        print("Tooltip con identidad")
+        pg = await page(b, dv(multi))
+        await pg.hover(".csh-chip >> text=France")
+        await pg.wait_for_timeout(100)
+        ids = await pg.evaluate("() => (window.__tip && window.__tip.identities || []).map(i => i.key)")
+        check("el tooltip de un chip lleva la identidad de su camino (páginas de tooltip)", ids == ["Geo.Country=France"], str(ids))
         await pg.close()
 
         print("Guía de configuración")
