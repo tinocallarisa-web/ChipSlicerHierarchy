@@ -98,9 +98,9 @@ URL canónica `https://www.youtube.com/watch?v=<id>`. Vídeo de la 1.3:
 
 - Logo 300×300: `assets/logo_300x300.png` (= `icon_300x300.png`, icono nuevo de la serie)
 - Imágenes 1366×768 (1.5, cinco, el máximo de la ficha), por este orden: `assets/infographic-pro.png`,
-  `assets/Screenshot_2.png`, `assets/Screenshot_3.png`, `assets/Screenshot_4.png`, `assets/Screenshot_5.png`
-  (todas de `tools/simulador/imagenes.py`). Fuera: `Screenshot_1.png` (la más antigua) e `infographic.png`, que dice
-  «v1.4» y se rehace al publicar desde la ficha web.
+  `assets/Screenshot_1.png`, `assets/Screenshot_2.png`, `assets/Screenshot_4.png`, `assets/Screenshot_5.png`
+  (todas de `tools/simulador/imagenes.py`). Fuera: `Screenshot_3.png` (los estilos ya salen en infographic-pro) e
+  `infographic.png`, que dice «v1.4» y repite la infografía Pro (Tino, 14-12).
 
 ## URLs
 
