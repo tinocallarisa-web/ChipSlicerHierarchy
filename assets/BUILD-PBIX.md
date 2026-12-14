@@ -1,77 +1,53 @@
-# Sample .pbix Build Instructions
+# Sample .pbix — how to build it (Chip Slicer Hierarchy 1.5)
 
-AppSource requires a sample `.pbix` file with:
-- **13+ unique values** across the hierarchy fields
-- A **"Hints & Tips"** page explaining how to use the visual
+AppSource asks for a sample `.pbix` that shows the visual working, with a page of tips. The sample in this repo is
+`Model.pbix`. Tino keeps it up to date by hand: never commit a version made with a `_test` build.
 
-## Steps
+## 1 — Data
 
-### 1 — Import the sample data
+1. Power BI Desktop → **Home → Get data → Text/CSV**.
+2. `assets/sample-data-hierarchy.csv`: Category → Subcategory → Product, with an image per level (Base64 data URIs)
+   and the `Sales` and `Target` columns. Load it.
 
-1. Open **Power BI Desktop**
-2. **Home → Get Data → Text/CSV**
-3. Select `assets/sample-data.csv`
-4. Click **Load**
+The slicer reads up to **2,000 rows** (one row per combination of the levels), in Free and Pro.
 
-### 2 — Add the ChipSlicer Hierarchy visual
+## 2 — The visual
 
-1. In the **Visualizations** pane, click **"…" → Import visual from file**
-2. Select the built `.pbiviz` from the `dist/` folder
-3. Add the visual to the canvas
+1. Visualizations → **… → Import a visual from a file** → the **production** `.pbiviz` of this version
+   (`chipSlicerHierarchy.1.5.0.0.pbiviz`), not the `_test` build.
+2. Field wells:
 
-### 3 — Bind the fields
+| Well | What goes in | Here |
+|---|---|---|
+| **Categories** (required) | Up to 3 fields, in order. The order is the hierarchy. | `Category`, `Subcategory`, `Product` |
+| Images | One Base64 image column per level, in the same order | `CategoryImage`, `SubcategoryImage`, `ProductImage` |
+| Values | One measure: the value badge and colour by value | `Sum of Sales` |
+| Tooltips | Up to 5 extra fields | `Sum of Target` |
 
-| Visual field well | Table column |
-|---|---|
-| Category (Level 1) | `sample-data[Category]` |
-| SubCategory (Level 2) | `sample-data[SubCategory]` |
-| Product (Level 3) | `sample-data[Product]` |
+3. Add a **Table** with `Category`, `Subcategory`, `Product` and `Sales`, so a reviewer sees the filter working.
+4. Add a second Chip Slicer Hierarchy (same fields, Layout = Vertical) to try **Copy or paste format**.
 
-### 4 — Add a simple companion visual
+## 3 — Free and Pro
 
-Add a **Table** or **Card** visual so reviewers can see the filter working:
-- Drag `Category`, `SubCategory`, `Product` into it
+| Feature | Free | Pro |
+|---|---|---|
+| Three levels, 2,000 rows, picks at different levels that add up | Yes | Yes |
+| Images, value badge, tooltips, default and forced selection | Yes | Yes |
+| Report theme and six templates, per-level colours with fx, Accessibility card | Yes | Yes |
+| Copy or paste format | Yes | Yes |
+| **Search box** | — | Yes |
+| **Colour by value** | — | Yes |
+| **Drop-down mode** | — | Yes |
+| **Six collection styles** (Boardroom, Ledger, Editorial, Signal, Aurora, Terrace) | — | Yes |
 
-### 5 — Create the "Hints & Tips" page
+Without a licence, while editing, the Pro features are drawn under a "Pro preview" watermark; reading view shows the
+free slicer.
 
-1. Add a new page, rename it **"Hints & Tips"**
-2. Insert a **Text Box** with this content:
+## 4 — Tips & Hints page
 
----
+Add a page called **Tips & Hints** and paste `docs/TIPS-AND-HINTS-PLAIN.txt` into a text box (the Markdown version is
+`docs/TIPS-AND-HINTS.md`). Product page: https://tcviz.com/product/chip-slicer-hierarchy/
 
-**ChipSlicer Hierarchy — Quick Start**
+## 5 — Save
 
-🔹 **Level 1 (Category):** Drag your top-level grouping here (e.g. Category, Region, Year).  
-🔹 **Level 2 (SubCategory):** Optional. Drag a sub-grouping field here.  
-🔹 **Level 3 (Product):** Optional leaf level (e.g. Product name, SKU).
-
-**Interactions:**  
-• Click a chip to filter — child chips expand automatically.  
-• Click the **▸** icon to expand without filtering.  
-• Click **↺ Reset** (Pro) to clear all filters.  
-• **Ctrl+Click** for multi-select (Pro).
-
-**Pro tier unlocks:**  
-✅ 3rd hierarchy level  
-✅ Up to 2,000 values in the hierarchy  
-✅ Multi-select  
-✅ Custom colours per level  
-✅ Auto-collapse siblings  
-✅ Configurable Reset button  
-
-Get Pro at **tcviz.com/chipslicer-hierarchy**
-
----
-
-### 6 — Save
-
-Save as `ChipSlicerHierarchy-Sample.pbix` and place it in `assets/`.
-
-## Value count verification
-
-The sample CSV contains:
-- **4** unique Categories  
-- **12** unique SubCategories  
-- **29** unique Products  
-
-Total unique values across all levels: **45** ✅ (well above the 13 minimum)
+Save over `Model.pbix` in the repo root.

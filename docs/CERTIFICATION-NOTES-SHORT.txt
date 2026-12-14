@@ -11,16 +11,18 @@ font pickers for search and value badge, numbers formatted with the host culture
 PRO PREVIEW
 Without a licence, IN EDIT MODE ONLY, Pro features (search, colour by value, drop-down,
 collection styles) render under a "Pro preview" watermark. Intentional. Reading view,
-before the licence resolves and where licences cannot be read: free result, no watermark.
+licence not resolved or unreadable: free result, no watermark.
 
 TESTING - FREE (no plan)
 1. Sample .pbix: click Spain, then a region of France: the table shows all of Spain plus
-that region. Spain then Catalonia: Catalonia only. Bookmarks restore it; sync slicers between copies too.
-2. Edit mode, visual >= 320x170 px: setup guide at the bottom. "Boardroom (Pro)": watermark + Power BI banner,
-Upgrade bar ~10 s later. Reading view: Report theme, no watermark.
+that region. Spain then Catalonia: Catalonia only. Bookmarks and sync slicers restore it.
+2. Edit mode, >= 320x170 px: setup guide at the bottom. "Boardroom (Pro)": watermark,
+Power BI banner, Upgrade bar ~10 s later. Reading view: Report theme, no watermark.
 3. Accessibility > High contrast On: black on white. Chip Style > Force selection: a
 value always stays selected. fx: Level 3 Colors > Inactive background.
-4. Keyboard: Tab in, arrows, Enter, Esc, Shift+F10. allowInteractions false: no filter.
+4. Keyboard: Tab, arrows, Enter, Esc, Shift+F10. allowInteractions false: no filter.
+5. Style template > Copy or paste format: Copy, paste the text in a 2nd slicer, Apply:
+same look, its selection settings kept, panel closes. Never shown in reading view.
 
 TESTING - PRO (plan "chipslicer-hierarchy-pro")
 Search, colour by value, drop-down and collection styles: no watermark, no notice.
@@ -28,15 +30,15 @@ Search, colour by value, drop-down and collection styles: no watermark, no notic
 PERSISTPROPERTIES
 Only on a click (setup guide, Apply/close in the format panel) and once when the template
 changes in the format pane. Never in the selection callback. Force/default selection
-apply a filter (applyJsonFilter), not properties.
+use applyJsonFilter, not properties.
 
 PRIVACY
 No network, telemetry, cookies or storage. privileges: []. No innerHTML in src/. Images
-only data:image/*;base64. Start-screen links open only on click via host.launchUrl.
+only data:image/*;base64.
 
 LICENSING
 IVisualLicenseManager only. Pro if Service ID ends in ".chipslicer-hierarchy-pro",
-state Active or Warning. Never blocks render; failure = Free. No own licensing UI.
+Active or Warning. Never blocks render; failure = Free. No own licensing UI.
 
 RENDERING EVENTS 1:1
 One renderingStarted and one Finished/Failed per update(); click repaints raise none.

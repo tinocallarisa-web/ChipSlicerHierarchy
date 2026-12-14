@@ -1,4 +1,4 @@
-# Chip Slicer Hierarchy — Website Product Page Content (v1.4.0.0)
+# Chip Slicer Hierarchy — Website Product Page Content (v1.5.0.0)
 
 Content for the four tabs of the TCViz product page
 (https://tcviz.com/product/chip-slicer-hierarchy/).
@@ -29,6 +29,7 @@ geography, cost centres — who want one compact slicer instead of three.
 - Report theme by default, six more templates, and colours per level with conditional formatting
 - Images and value badges on the chips, with the measure's own format
 - A default selection by values, so the page opens where you want it
+- Copy or paste format: the same look on every slicer of the page, free
 - Pro: search, colour by value, a drop-down mode for small spaces and the six collection styles
 
 **At a glance**
@@ -38,6 +39,7 @@ geography, cost centres — who want one compact slicer instead of three.
 - Colour by value (Pro) — each chip tinted by its measure, scaled per level
 - Drop-down mode (Pro) — a bar with the selection that opens the tree
 - Collection styles (Pro) — Boardroom, Ledger, Editorial, Signal, Aurora, Terrace
+- Copy or paste format (free), text sizes in points like Power BI's own visuals
 - Accessibility card, 12 languages, keyboard, on-object formatting
 - Demo video: https://www.youtube.com/watch?v=hgMz9ef160U
 
@@ -99,6 +101,7 @@ The slicer is complete without a licence. Pro adds four features.
 | Picks at different levels filter together | ✓ | ✓ |
 | Report theme and six templates, per-level colours with fx | ✓ | ✓ |
 | Accessibility card, keyboard, 12 languages, sync slicers, bookmarks | ✓ | ✓ |
+| Copy or paste format | ✓ | ✓ |
 | **Search box**, matches marked and counted | ✗ | **✓** |
 | **Colour by value**, scaled per level | ✗ | **✓** |
 | **Drop-down mode** | ✗ | **✓** |
@@ -114,7 +117,7 @@ embedding, export), the free result is drawn with no watermark.
 ## Tab 3: Technical
 
 **Specs**
-- Current version: 1.4.0.0
+- Current version: 1.5.0.0
 - API version: 5.11.1
 - Platform: Power BI Desktop and Power BI service
 
@@ -159,6 +162,19 @@ only on click, through Power BI.
 ## Tab 4: Changelog
 
 (Mirror of `CHANGELOG.md` — keep both in sync on every release.)
+
+### 1.5.0.0
+
+**Added**
+- Copy or paste format (free): copy the look of one slicer and paste it into another; texts, fx rules and selection
+  behaviour are not copied
+- Font and font size for the search box (Pro); font for the value badge
+- Blank values read "(Blank)"
+
+**Changed**
+- Text sizes in points, like Power BI's own visuals (9 pt = the old 12 px); sizes saved earlier look a third larger
+- Numbers on the value badge follow the report's language
+- The search box shrinks with a short slicer
 
 ### 1.4.0.0 — 22 Nov 2026
 

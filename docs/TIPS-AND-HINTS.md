@@ -6,7 +6,8 @@ See `TIPS-AND-HINTS-PLAIN.txt` for a version safe to paste into a Power BI text 
 ## What's New in 1.5.0.0
 
 - **Copy or paste format** (free) — Format → Style template → Copy or paste format: copy the look of one slicer,
-  paste it into another and choose Apply. Selection behaviour, badge number format and accessibility are not copied.
+  paste it into another and choose Apply. Selection behaviour, badge number format, accessibility, texts and fx rules
+  are not copied.
 - **Text sizes in points**, like Power BI's own visuals. Default chip text 9 pt = the old 12 px.
 - **Font and size for the search box (Pro)** and **font for the value badge**.
 - **Numbers follow the report's language** on the value badge (1.234,5 in Spanish, 1,234.5 in English).
@@ -116,6 +117,7 @@ The slicer is complete without a licence. Pro adds four features.
 | Selections at different levels filter together | Yes | Yes |
 | Report theme and six more templates, per-level colours with fx | Yes | Yes |
 | Accessibility card, keyboard, 12 languages, sync slicers, bookmarks | Yes | Yes |
+| Copy or paste format | Yes | Yes |
 | **Search box**, matches marked and counted | No | **Yes** |
 | **Colour by value**, scaled per level | No | **Yes** |
 | **Drop-down mode** | No | **Yes** |

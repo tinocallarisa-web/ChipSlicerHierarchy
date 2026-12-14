@@ -1,5 +1,5 @@
 =========================================================
-CHIP SLICER HIERARCHY — YouTube Description (v1.4.0.0)
+CHIP SLICER HIERARCHY — YouTube Description (v1.5.0.0)
 Video: https://www.youtube.com/watch?v=hgMz9ef160U
 =========================================================
 
@@ -29,6 +29,8 @@ WHAT IT DOES
 • Default selection by values (e.g. "Spain, France"), applied when the page opens
 • Report theme by default, six more templates, colours per level with conditional formatting
 • Force selection, an Accessibility card and text that shrinks to fit a short slicer
+• Copy or paste format: give every slicer of the page the same look (new in 1.5)
+• Text sizes in points, like Power BI's own visuals; numbers in the report's language
 • An image per chip and a value badge with the measure's own format
 • Round ✕ to clear, an "All" chip, on-object formatting
 • Sync slicers, bookmarks, edit interactions and cross-highlighting
@@ -44,10 +46,11 @@ Free:
 • Multi-select, leaf-only selection, force and default selection, ✕ and All
 • Report theme and six templates, colours per level with fx, on-object formatting
 • Accessibility card, keyboard, 12 languages, sync slicers and bookmarks
+• Copy or paste format
 
 Pro:
 • Search box — finds chips at every level as you type, marks the matching text and
-  shows the number of results
+  shows the number of results; its own font and size
 • Colour by value — each chip tinted by its measure, scaled level by level so a child is
   compared with its siblings
 • Drop-down mode — the hierarchy folds into a bar that shows the selection and opens the

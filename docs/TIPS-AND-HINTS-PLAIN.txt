@@ -7,7 +7,7 @@ WHAT'S NEW IN 1.5.0.0
 
 · Copy or paste format (free) — Format → Style template → Copy or paste format: copy the look
   of one slicer, paste it into another and choose Apply. Selection behaviour, badge number
-  format and accessibility are not copied.
+  format, accessibility, texts and fx rules are not copied.
 · Text sizes in points, like Power BI's own visuals. Default chip text 9 pt = the old 12 px.
 · Font and size for the search box (Pro) and font for the value badge.
 · Numbers follow the report's language on the value badge (1.234,5 in Spanish, 1,234.5 in
@@ -141,6 +141,7 @@ The slicer is complete without a licence. Pro adds four features.
 · Selections at different levels filter together — Free: Yes · Pro: Yes
 · Report theme and six more templates, per-level colours with fx — Free: Yes · Pro: Yes
 · Accessibility card, keyboard, 12 languages, sync slicers, bookmarks — Free: Yes · Pro: Yes
+· Copy or paste format — Free: Yes · Pro: Yes
 · Search box, matches marked and counted — Free: No · Pro: Yes
 · Colour by value, scaled per level — Free: No · Pro: Yes
 · Drop-down mode — Free: No · Pro: Yes

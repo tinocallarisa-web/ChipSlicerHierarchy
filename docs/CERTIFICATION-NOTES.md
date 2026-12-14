@@ -1,54 +1,77 @@
-# Certification notes — Chip Slicer Hierarchy 1.4.0.0
+# Certification notes — Chip Slicer Hierarchy 1.5.0.0
 
-The block below is what is pasted into Partner Center (`CERTIFICATION-NOTES-SHORT.txt`, 2,470 characters counting
+The block below is what is pasted into Partner Center (`CERTIFICATION-NOTES-SHORT.txt`, 2,482 characters counting
 CRLF; the field holds 2,500 and is cleared on every resubmission).
 
 ```
-Chip Slicer Hierarchy 1.4.0.0 - GUID chipSlicerHierarchy
+Chip Slicer Hierarchy 1.5.0.0 - GUID chipSlicerHierarchy
 Repo, branch certification: https://github.com/tinocallarisa-web/ChipSlicerHierarchy/tree/certification
 Docs: https://tinocallarisa-web.github.io/ChipSlicerHierarchy/support.html (+privacy, terms, changelog)
 Video: https://www.youtube.com/watch?v=hgMz9ef160U
 
 WHY THIS SUBMISSION
-Replaces 1.3.0.0. Same objects/properties; new ones added. Selections at different
-levels filter together (tuple filter; one level = basic filter as before). Report theme
-(default), six collection styles (new Pro feature), Accessibility card, fx on chip
-colours, force selection, text that shrinks in a short slicer.
+Replaces 1.4.0.0. Same objects/properties; new ones added. Text sizes in pt (ptToPx),
+font pickers for search and value badge, numbers formatted with the host culture, free
+"Copy or paste format" panel (style.copyFormat), "(Blank)" label, search box shrinks.
 
 PRO PREVIEW
 Without a licence, IN EDIT MODE ONLY, Pro features (search, colour by value, drop-down,
 collection styles) render under a "Pro preview" watermark. Intentional. Reading view,
-before the licence resolves and where licences cannot be read: free result, no watermark.
+licence not resolved or unreadable: free result, no watermark.
 
 TESTING - FREE (no plan)
 1. Sample .pbix: click Spain, then a region of France: the table shows all of Spain plus
-that region. Spain then Catalonia: Catalonia only. Bookmarks restore it; sync slicers between copies too.
-2. Edit mode, visual >= 320x170 px: setup guide at the bottom. "Boardroom (Pro)": watermark + Power BI banner,
-Upgrade bar ~10 s later. Reading view: Report theme, no watermark.
+that region. Spain then Catalonia: Catalonia only. Bookmarks and sync slicers restore it.
+2. Edit mode, >= 320x170 px: setup guide at the bottom. "Boardroom (Pro)": watermark,
+Power BI banner, Upgrade bar ~10 s later. Reading view: Report theme, no watermark.
 3. Accessibility > High contrast On: black on white. Chip Style > Force selection: a
 value always stays selected. fx: Level 3 Colors > Inactive background.
-4. Keyboard: Tab in, arrows, Enter, Esc, Shift+F10. allowInteractions false: no filter.
+4. Keyboard: Tab, arrows, Enter, Esc, Shift+F10. allowInteractions false: no filter.
+5. Style template > Copy or paste format: Copy, paste the text in a 2nd slicer, Apply:
+same look, its selection settings kept, panel closes. Never shown in reading view.
 
 TESTING - PRO (plan "chipslicer-hierarchy-pro")
 Search, colour by value, drop-down and collection styles: no watermark, no notice.
 
 PERSISTPROPERTIES
-Only on a click in the setup guide and once when the template is changed in the format
-pane. Never in the selection callback. Force selection and default selection apply a
-filter (applyJsonFilter), not properties.
+Only on a click (setup guide, Apply/close in the format panel) and once when the template
+changes in the format pane. Never in the selection callback. Force/default selection
+use applyJsonFilter, not properties.
 
 PRIVACY
 No network, telemetry, cookies or storage. privileges: []. No innerHTML in src/. Images
-only data:image/*;base64. Start-screen links open only on click via host.launchUrl.
+only data:image/*;base64.
 
 LICENSING
 IVisualLicenseManager only. Pro if Service ID ends in ".chipslicer-hierarchy-pro",
-state Active or Warning. Never blocks render; failure = Free. No own licensing UI.
+Active or Warning. Never blocks render; failure = Free. No own licensing UI.
 
 RENDERING EVENTS 1:1
 One renderingStarted and one Finished/Failed per update(); click repaints raise none.
 Full notes: docs/CERTIFICATION-NOTES.md
 ```
+
+## Changes in 1.5
+
+- objects: `searchSettings.fontFamily` and `searchSettings.fontSize`, `valueSettings.valueFontFamily`,
+  `style.copyFormat` (bool). Every 1.4 object and property is kept with its name; the display name of
+  `valueSettings.valueFontSize` loses "(px)".
+- Text sizes are points: the number in the format pane is drawn through `ptToPx` (pt × 4/3). The chip default is
+  9 pt, the same size as the old 12 px default; a size saved by an earlier version is read as points (the decision
+  of the whole TCViz collection).
+- Value badge numbers (Number, Currency, Percentage, Compact) use `valueFormatter` with the host culture
+  (`host.locale`); Model format keeps the measure's format string.
+- Copy or paste format (free): with `style.copyFormat` on, while editing, with interactions allowed and not in format
+  mode, a panel built with `createElement`/`textContent` (no `innerHTML`) shows Copy, a textarea and Apply. Copy
+  serialises the format objects to JSON in the textarea and tries `document.execCommand("copy")`; no clipboard read,
+  no network. Apply validates the pasted JSON against the visual's own property list and writes it with **one**
+  `persistProperties` call (replace), together with `style.copyFormat = false`, which closes the panel. The close
+  button persists only `style.copyFormat = false`. Both happen on a click, never in `update()` or in the selection
+  callback. Not copied: data, texts, fx rules, selection behaviour (multiSelect, forceSelection, leafOnly, hideBlank,
+  defaultSelection), the badge number format and the Accessibility card.
+- Blank values read "(Blank)" (localised) on the chip, its aria-label, its tooltip, the drop-down summary and in
+  search.
+- Unchanged: data roles and mapping, `privileges: []`, filters, licensing, rendering events.
 
 ## Capabilities changes in 1.4
 

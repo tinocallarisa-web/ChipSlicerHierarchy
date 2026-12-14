@@ -36,11 +36,13 @@ WHAT YOU GET (FREE)
 • Tooltips with extra fields, and report page tooltips filtered to the chip on the last level
 • Clear button (✕) and an "All" chip
 • Default selection: the first value, or the values you type ("Spain, France")
+• Copy or paste format: give several slicers the same look in two clicks
 • Report theme template (the default) plus Classic, Outline, Soft, Square, One colour and Dark
 • Accessibility card: high contrast on demand, focus colour and width, minimum text size; text shrinks to fit a
   short slicer instead of being cut
 • On-object formatting, keyboard navigation (arrows, Right opens a level, Left closes it) and screen readers
-• 12 languages: English, Spanish, Portuguese, French, German, Italian, Dutch, Polish, Japanese, Chinese, Korean
+• 12 languages: English, Spanish, Portuguese (Brazil and Portugal), French, German, Italian, Dutch, Polish,
+  Japanese, Chinese, Korean
 
 PRO
 • Drop-down mode: a compact bar with the current selection that opens the hierarchy on click — for headers and
@@ -74,11 +76,10 @@ GETTING STARTED
 Documentation, FAQ and use cases: https://tinocallarisa-web.github.io/ChipSlicerHierarchy/support.html
 Support: support@tcviz.com — a person answers.
 
-WHAT'S NEW IN 1.4
-Selections at different levels filter together. Report theme template (now the default), six collection styles
-(Pro), Accessibility card, conditional formatting on chip colours, force selection, and text that shrinks with a
-short slicer. Reports that never chose a template switch to Report theme; choose
-Classic to keep the earlier look. Colours set by hand are kept.
+WHAT'S NEW IN 1.5
+Copy or paste format (free). Text sizes in points, like Power BI's own visuals: a size set in an earlier version
+looks a third larger, so lower it to keep the earlier look. Font and size for the search box (Pro). Numbers follow
+the report's language. Blank values read "(Blank)".
 ```
 
 ## Palabras clave (3)
@@ -95,9 +96,11 @@ URL canónica `https://www.youtube.com/watch?v=<id>`. Vídeo de la 1.3:
 
 ## Imágenes
 
-- Logo 300×300: `assets/icon_300x300.png` (icono nuevo de la serie)
-- Capturas 1366×768 (1.4): `assets/infographic.png` (fuente `docs/infographic.html`), `assets/Screenshot_1.png`,
-  `assets/Screenshot_2.png`, `assets/Screenshot_3.png` (generadas con `tools/simulador/imagenes.py`)
+- Logo 300×300: `assets/logo_300x300.png` (= `icon_300x300.png`, icono nuevo de la serie)
+- Imágenes 1366×768 (1.5, cinco, el máximo de la ficha), por este orden: `assets/infographic-pro.png`,
+  `assets/Screenshot_2.png`, `assets/Screenshot_3.png`, `assets/Screenshot_4.png`, `assets/Screenshot_5.png`
+  (todas de `tools/simulador/imagenes.py`). Fuera: `Screenshot_1.png` (la más antigua) e `infographic.png`, que dice
+  «v1.4» y se rehace al publicar desde la ficha web.
 
 ## URLs
 

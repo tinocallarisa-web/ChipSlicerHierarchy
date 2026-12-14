@@ -10,7 +10,7 @@ All notable changes to Chip Slicer Hierarchy are documented here.
   Copy writes the look of this slicer as text; paste it into another Chip Slicer Hierarchy and choose Apply. Colours,
   fonts, sizes, layout, images, badge, hierarchy and the template travel; selection behaviour (multi-select, force
   selection, leaf-only, hide blanks, default selection), the badge number format and the Accessibility card stay as
-  they are in the target. The panel closes itself after Apply.
+  they are in the target. Texts and fx rules are not copied. The panel closes itself after Apply.
 - **Font and font size for the search box** (Pro) and **font for the value badge**.
 - **Blank values read "(Blank)"** when Hide blank values is off. Until 1.4 the chip had no text.
 

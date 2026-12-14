@@ -18,6 +18,13 @@ Filtra cada chip seleccionado con toda su rama, salvo que haya un hijo suyo sele
   solo hojas, forzar selección, selección por defecto (None / First value / These values),
   botón ✕, chip "All", Report theme (por defecto) y 6 plantillas más, colores por nivel con fx,
   tarjeta Accessibility, texto que encoge en un slicer bajo, on-object, teclado, 12 idiomas.
+- **Free y Pro**: copiar o pegar formato (Format → Style template → Copy or paste format).
+
+| Función | Free | Pro |
+|---|---|---|
+| Copy or paste format | Yes | Yes |
+| Buscador, color por valor, modo desplegable, seis estilos | — | Yes |
+
 - **Pro**: buscador, color por valor (normalizado por nivel), modo desplegable y los seis
   estilos de la colección (Boardroom, Ledger, Editorial, Signal, Aurora, Terrace).
 - **Vista previa Pro**: sin licencia y solo editando, lo Pro se dibuja con la marca
