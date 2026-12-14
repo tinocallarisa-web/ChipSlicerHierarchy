@@ -1350,7 +1350,7 @@ export class Visual implements IVisual {
         const sum = document.createElement("span");
         sum.className = "csh-bar-sum";
         sum.textContent = sel.length === 0 ? ((s.selectAllLabel.value as string) || this.t("All", "All"))
-            : sel.length <= 2 ? sel.map(n => n.value).join(", ")
+            : sel.length <= 2 ? sel.map(n => this.textoNodo(n)).join(", ")
             : this.tf("UI_NSelected", "{0} selected", String(sel.length));
         const car = document.createElement("span");
         car.className = "csh-bar-car";
@@ -1409,13 +1409,18 @@ export class Visual implements IVisual {
         return wrap;
     }
 
+    /** 1.5: el texto visible de un nodo; un valor vacío se lee "(Blank)" en el chip, la barra, el tooltip, el lector de pantalla y la búsqueda. */
+    private textoNodo(n: HierarchyNode): string {
+        return n.value === "" ? this.t("UI_Blank", "(Blank)") : n.value;
+    }
+
     // ─── SEARCH RESULTS ───────────────────────────────────────────────────────
     private renderSearchResults(container: HTMLElement, isHC: boolean, layout: string): void {
         const q = norm(this.searchQuery);
         const matches: HierarchyNode[] = [];
         const collect = (nodes: HierarchyNode[]) => {
             for (const n of nodes) {
-                if (norm(n.value).includes(q)) matches.push(n);
+                if (norm(this.textoNodo(n)).includes(q)) matches.push(n);
                 collect(n.children);
             }
         };
@@ -1662,7 +1667,7 @@ export class Visual implements IVisual {
         const lbl = document.createElement("span");
         lbl.className = "csh-lbl";
         // 1.5: un valor vacío (con "Hide blank values" apagado) se lee "(Blank)", como en el segmentador nativo.
-        const texto = node.value === "" ? this.t("UI_Blank", "(Blank)") : node.value;
+        const texto = this.textoNodo(node);
         if (resaltar) lbl.appendChild(this.etiquetaConCoincidencia(texto, resaltar));
         else lbl.textContent = texto;
         if (node.imageUrl && isSafeImageUrl(node.imageUrl)) {
@@ -1705,7 +1710,7 @@ export class Visual implements IVisual {
             `;
             chip.appendChild(badge);
         }
-        chip.setAttribute("aria-label", badgeText ? `${node.value}, ${badgeText}` : node.value);
+        chip.setAttribute("aria-label", badgeText ? `${texto}, ${badgeText}` : texto);
 
         // Expand icon for non-leaf — click expands/collapses only, does NOT trigger selection
         if (!node.isLeaf && Boolean(hs.expandIcon.value)) {
@@ -1843,13 +1848,13 @@ export class Visual implements IVisual {
             const path: string[] = [];
             while (pk) {
                 const p = this.hierarchyManager.getNode(pk);
-                if (p) { path.unshift(p.value); pk = p.parentKey; } else break;
+                if (p) { path.unshift(this.textoNodo(p)); pk = p.parentKey; } else break;
             }
             if (path.length > 0) items.push({ displayName: this.t("UI_Path", "Path"), value: path.join(" › ") });
         }
 
         // Node label
-        items.push({ displayName: node.source?.displayName ?? "Value", value: node.value });
+        items.push({ displayName: node.source?.displayName ?? "Value", value: this.textoNodo(node) });
 
         // Measure value — shown when the option is on (badge doesn't need to be visible)
         const vs = this.settings?.valueSettingsCard;

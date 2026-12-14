@@ -77,7 +77,26 @@ async def main():
         pg = await page(b, dv({"chipSettings": {"hideBlank": False}}, filas=vacios), name="t_vacios")
         ch = [c["label"] for c in await pg.evaluate(CHIPS)]
         check("vacíos visibles: se leen '(Blank)' y ningún chip sale sin texto", any(x == "(Blank)" for x in ch) and all(x for x in ch), str(ch))
+        info = await pg.evaluate("""() => { const c = Array.from(document.querySelectorAll('.csh-chip')).find(x => (x.querySelector('.csh-lbl') || x).textContent === '(Blank)');
+            if (!c) return null; c.dispatchEvent(new MouseEvent('mouseenter', {clientX: 5, clientY: 5}));
+            return { aria: c.getAttribute('aria-label'), tip: (window.__tip && window.__tip.dataItems || []).map(d => d.value) }; }""")
+        check("vacíos: el lector de pantalla oye '(Blank)'", bool(info) and (info["aria"] or "").startswith("(Blank)"), str(info))
+        check("vacíos: el tooltip dice '(Blank)'", bool(info) and "(Blank)" in info["tip"], str(info))
         await eventos(pg, "vacíos")
+        await pg.close()
+        pg = await page(b, dv({"chipSettings": {"hideBlank": False}, "searchSettings": {"showSearch": True}}, filas=vacios))
+        await pg.fill(".csh-search input", "blank")
+        await pg.wait_for_timeout(150)
+        ch = [c["label"] for c in await pg.evaluate(CHIPS)]
+        check("buscar 'blank' encuentra los vacíos", bool(ch) and all(x == "(Blank)" for x in ch), str(ch))
+        await pg.close()
+        pg = await page(b, dv({"chipSettings": {"hideBlank": False}, "popup": {"show": True}}, filas=vacios))
+        await pg.click(".csh-bar")
+        await pg.wait_for_timeout(150)
+        await pg.click(".csh-chip:has(.csh-lbl:text-is('(Blank)')) >> nth=0")
+        await pg.wait_for_timeout(150)
+        resumen = await pg.evaluate("() => (document.querySelector('.csh-bar-sum') || {}).textContent")
+        check("desplegable: el resumen de la barra dice '(Blank)'", "(Blank)" in (resumen or ""), str(resumen))
         await pg.close()
         pg = await page(b, dv({}, filas=vacios))
         ch = [c["label"] for c in await pg.evaluate(CHIPS)]
