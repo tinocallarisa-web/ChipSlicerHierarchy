@@ -1953,9 +1953,10 @@ export class Visual implements IVisual {
                 // Un borde que era igual que el fondo fijo sigue al fondo de la regla.
                 border = fxBg && String(fijoBorde).toLowerCase() === String(fijoBg).toLowerCase() ? fxBg : fijoBorde;
                 text = fxTexto || fijoTexto;
-                // Con regla de fondo y sin regla de texto, el texto pasa a negro o blanco si no se leería.
-                if (fxBg && !fxTexto && /^#[0-9a-f]{3,8}$/i.test(bg) && /^#[0-9a-f]{3,8}$/i.test(text) && contraste(text, bg) < 3) text = textoSobre(bg);
             }
+            // Texto ilegible sobre su fondo (contraste < 3:1): pasa a negro o blanco. Con regla fx, con color fijo o de
+            // plantilla, y en el chip padre (1.5, Tino: un chip seleccionado azul oscuro dejaba el texto oscuro).
+            if (/^#[0-9a-f]{3,8}$/i.test(bg) && /^#[0-9a-f]{3,8}$/i.test(text) && contraste(text, bg) < 3) text = textoSobre(bg);
         }
 
         return `
