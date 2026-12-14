@@ -14,7 +14,7 @@
   "autoCollapse": "Broers automatisch samenvouwen",
   "badgeBg": "Achtergrond",
   "badgeBorder": "Randkleur",
-  "badgeFontSize": "Tekengrootte (px)",
+  "badgeFontSize": "Tekengrootte",
   "badgeFormat": "Notatie",
   "badgeText": "Tekstkleur",
   "chipGap": "Ruimte (px)",
@@ -157,5 +157,6 @@
   "Enum_signal": "Signal (Pro)",
   "Enum_aurora": "Aurora (Pro)",
   "Enum_terrace": "Terrace (Pro)",
-  "Pro_Style": "de collectiestijlen"
+  "Pro_Style": "de collectiestijlen",
+  "Prop_style_copyFormat": "Opmaak kopiëren of plakken"
 }

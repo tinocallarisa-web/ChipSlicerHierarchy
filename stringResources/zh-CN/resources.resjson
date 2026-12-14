@@ -14,7 +14,7 @@
   "autoCollapse": "自动折叠同级项",
   "badgeBg": "背景",
   "badgeBorder": "边框颜色",
-  "badgeFontSize": "字号 (px)",
+  "badgeFontSize": "字号",
   "badgeFormat": "格式",
   "badgeText": "文本颜色",
   "chipGap": "间距 (px)",
@@ -157,5 +157,6 @@
   "Enum_signal": "Signal (Pro)",
   "Enum_aurora": "Aurora (Pro)",
   "Enum_terrace": "Terrace (Pro)",
-  "Pro_Style": "系列样式"
+  "Pro_Style": "系列样式",
+  "Prop_style_copyFormat": "复制或粘贴格式"
 }

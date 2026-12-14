@@ -14,7 +14,7 @@
   "autoCollapse": "Contraer hermanos automáticamente",
   "badgeBg": "Fondo",
   "badgeBorder": "Color del borde",
-  "badgeFontSize": "Tamaño de fuente (px)",
+  "badgeFontSize": "Tamaño de fuente",
   "badgeFormat": "Formato",
   "badgeText": "Color del texto",
   "chipGap": "Separación (px)",
@@ -157,5 +157,6 @@
   "Enum_signal": "Signal (Pro)",
   "Enum_aurora": "Aurora (Pro)",
   "Enum_terrace": "Terrace (Pro)",
-  "Pro_Style": "los estilos de la colección"
+  "Pro_Style": "los estilos de la colección",
+  "Prop_style_copyFormat": "Copiar o pegar formato"
 }

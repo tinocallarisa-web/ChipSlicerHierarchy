@@ -14,7 +14,7 @@
   "autoCollapse": "같은 수준 자동 축소",
   "badgeBg": "배경",
   "badgeBorder": "테두리 색",
-  "badgeFontSize": "글꼴 크기(px)",
+  "badgeFontSize": "글꼴 크기",
   "badgeFormat": "서식",
   "badgeText": "텍스트 색",
   "chipGap": "간격(px)",
@@ -157,5 +157,6 @@
   "Enum_signal": "Signal (Pro)",
   "Enum_aurora": "Aurora (Pro)",
   "Enum_terrace": "Terrace (Pro)",
-  "Pro_Style": "컬렉션 스타일"
+  "Pro_Style": "컬렉션 스타일",
+  "Prop_style_copyFormat": "서식 복사 또는 붙여넣기"
 }

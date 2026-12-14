@@ -14,7 +14,7 @@
   "autoCollapse": "Automatycznie zwijaj sąsiednie",
   "badgeBg": "Tło",
   "badgeBorder": "Kolor obramowania",
-  "badgeFontSize": "Rozmiar czcionki (px)",
+  "badgeFontSize": "Rozmiar czcionki",
   "badgeFormat": "Format",
   "badgeText": "Kolor tekstu",
   "chipGap": "Odstęp (px)",
@@ -157,5 +157,6 @@
   "Enum_signal": "Signal (Pro)",
   "Enum_aurora": "Aurora (Pro)",
   "Enum_terrace": "Terrace (Pro)",
-  "Pro_Style": "style kolekcji"
+  "Pro_Style": "style kolekcji",
+  "Prop_style_copyFormat": "Kopiuj lub wklej format"
 }

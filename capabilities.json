@@ -251,6 +251,22 @@
             }
           },
           "displayNameKey": "badgeText"
+        },
+        "fontFamily": {
+          "displayName": "Font",
+          "displayNameKey": "fontFamily",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
+          }
+        },
+        "fontSize": {
+          "displayName": "Font size",
+          "displayNameKey": "fontSize",
+          "type": {
+            "numeric": true
+          }
         }
       },
       "displayNameKey": "card_searchSettings"
@@ -359,7 +375,7 @@
           "displayNameKey": "badgeText"
         },
         "valueFontSize": {
-          "displayName": "Font size (px)",
+          "displayName": "Font size",
           "type": {
             "numeric": true
           },
@@ -385,6 +401,15 @@
             "bool": true
           },
           "displayNameKey": "showInTooltip"
+        },
+        "valueFontFamily": {
+          "displayName": "Font",
+          "displayNameKey": "fontFamily",
+          "type": {
+            "formatting": {
+              "fontFamily": true
+            }
+          }
         }
       },
       "displayNameKey": "card_valueSettings"
@@ -1000,6 +1025,13 @@
         "guide": {
           "displayName": "Setup guide",
           "displayNameKey": "style_guide",
+          "type": {
+            "bool": true
+          }
+        },
+        "copyFormat": {
+          "displayName": "Copy or paste format",
+          "displayNameKey": "Prop_style_copyFormat",
           "type": {
             "bool": true
           }

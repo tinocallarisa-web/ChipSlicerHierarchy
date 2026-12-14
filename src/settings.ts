@@ -1,6 +1,7 @@
 import powerbi from "powerbi-visuals-api";
 import { formattingSettings } from "powerbi-visuals-utils-formattingmodel";
 import { dataViewWildcard } from "powerbi-visuals-utils-dataviewutils";
+import { FONT_STACK, TEXT_DEFAULTS } from "./comun/tipografia";
 
 import FormattingSettingsCard  = formattingSettings.SimpleCard;
 import FormattingSettingsSlice = formattingSettings.Slice;
@@ -8,6 +9,10 @@ import FormattingSettingsModel = formattingSettings.Model;
 
 // Las propiedades publicadas hasta 1.2 no cambian de objeto ni de nombre (informes guardados). La 1.3 añade
 // propiedades y tarjetas nuevas, y claves de traducción a las tarjetas y a los valores de las listas.
+// 1.5: tipografía de cartera (utillaje/comun/tipografia.ts). Los tamaños de TEXTO se guardan y se muestran en pt, como
+// en los nativos, y se pintan con ptToPx; los que no son texto (alto, radio, separación, imagen) siguen en px. Un tamaño
+// guardado antes en px se lee como pt (se ve un tercio mayor), igual que en Pareto 1.10 y KPI 2.7.
+const rango = (min: number, max: number) => ({ minValue: { type: 0, value: min }, maxValue: { type: 1, value: max } }) as any;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Chip Style card
@@ -91,14 +96,16 @@ class ChipSettingsCard extends FormattingSettingsCard {
         name: "fontFamily",
         displayName: "Font",
         displayNameKey: "fontFamily",
-        value: "'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif"
+        value: FONT_STACK
     });
 
+    /** pt (antes 12 px = 9 pt: el chip por defecto se ve igual). */
     public fontSize = new formattingSettings.NumUpDown({
         name: "fontSize",
         displayName: "Font size",
         displayNameKey: "fontSize",
-        value: 12
+        value: TEXT_DEFAULTS.table,
+        options: rango(6, 40)
     });
 
     public chipGap = new formattingSettings.NumUpDown({
@@ -185,6 +192,14 @@ class SearchSettingsCard extends FormattingSettingsCard {
         value: "Search…"
     });
 
+    /** 1.5: fuente y tamaño propios del buscador (antes la fuente de los chips y 13 px fijos). */
+    public searchFontFamily = new formattingSettings.FontPicker({
+        name: "fontFamily", displayName: "Font", displayNameKey: "fontFamily", value: FONT_STACK
+    });
+    public searchFontSize = new formattingSettings.NumUpDown({
+        name: "fontSize", displayName: "Font size", displayNameKey: "fontSize", value: 10, options: rango(6, 40)
+    });
+
     public searchBg = new formattingSettings.ColorPicker({
         name: "searchBg",
         displayName: "Background",
@@ -214,6 +229,8 @@ class SearchSettingsCard extends FormattingSettingsCard {
         this.highlightMatches,
         this.showResultCount,
         this.searchPlaceholder,
+        this.searchFontFamily,
+        this.searchFontSize,
         this.searchBg,
         this.searchBorder,
         this.searchText
@@ -299,11 +316,18 @@ class ValueSettingsCard extends FormattingSettingsCard {
         value: { value: "#374151" }
     });
 
+    /** 1.5: fuente propia de la etiqueta de valor (antes, la de los chips). */
+    public valueFontFamily = new formattingSettings.FontPicker({
+        name: "valueFontFamily", displayName: "Font", displayNameKey: "fontFamily", value: FONT_STACK
+    });
+
+    /** pt (antes 11 px ≈ 8 pt). */
     public valueFontSize = new formattingSettings.NumUpDown({
         name: "valueFontSize",
-        displayName: "Font size (px)",
+        displayName: "Font size",
         displayNameKey: "badgeFontSize",
-        value: 11
+        value: TEXT_DEFAULTS.note,
+        options: rango(6, 40)
     });
 
     public valueRadius = new formattingSettings.NumUpDown({
@@ -335,6 +359,7 @@ class ValueSettingsCard extends FormattingSettingsCard {
         this.valueFormat,
         this.valueBg,
         this.valueText,
+        this.valueFontFamily,
         this.valueFontSize,
         this.valueRadius,
         this.valuePaddingH,
@@ -554,10 +579,14 @@ class StyleCard extends FormattingSettingsCard {
     public guide = new formattingSettings.ToggleSwitch({
         name: "guide", displayName: "Setup guide", displayNameKey: "style_guide", value: true
     });
+    /** 1.5: copiar y pegar el formato entre visuales (pieza común plantilla.ts), gratis. */
+    public copyFormat = new formattingSettings.ToggleSwitch({
+        name: "copyFormat", displayName: "Copy or paste format", displayNameKey: "Prop_style_copyFormat", value: false
+    });
     name: string = "style";
     displayName: string = "Style template";
     displayNameKey: string = "card_style";
-    slices: FormattingSettingsSlice[] = [this.template, this.guide];
+    slices: FormattingSettingsSlice[] = [this.template, this.copyFormat, this.guide];
 }
 
 // ─── Accesibilidad (1.4), como el resto de la colección ──────────────────────
@@ -565,14 +594,13 @@ const HC_ITEMS = [
     { value: "auto", displayName: "Automatic (Windows setting)", displayNameKey: "Enum_hcAuto" },
     { value: "on",   displayName: "On",                          displayNameKey: "Enum_hcOn" }
 ];
-const rango = (min: number, max: number) => ({ minValue: { type: 0, value: min }, maxValue: { type: 1, value: max } }) as any;
 class AccessibilityCard extends FormattingSettingsCard {
     public highContrast = new formattingSettings.ItemDropdown({
         name: "highContrast", displayNameKey: "Prop_accessibility_highContrast", displayName: "High contrast", items: HC_ITEMS as any, value: HC_ITEMS[0] as any
     });
     public focusColor = new formattingSettings.ColorPicker({ name: "focusColor", displayNameKey: "Prop_accessibility_focusColor", displayName: "Focus color", value: { value: "#005A9E" } });
     public focusWidth = new formattingSettings.NumUpDown({ name: "focusWidth", displayNameKey: "Prop_accessibility_focusWidth", displayName: "Focus width", value: 2, options: rango(1, 6) });
-    public minTextSize = new formattingSettings.NumUpDown({ name: "minTextSize", displayNameKey: "Prop_accessibility_minTextSize", displayName: "Minimum text size", value: 8, options: rango(6, 24) });
+    public minTextSize = new formattingSettings.NumUpDown({ name: "minTextSize", displayNameKey: "Prop_accessibility_minTextSize", displayName: "Minimum text size", value: TEXT_DEFAULTS.minText, options: rango(6, 24) });   // pt (antes 8 px)
     name: string = "accessibility";
     displayName: string = "Accessibility";
     displayNameKey: string = "Obj_accessibility";

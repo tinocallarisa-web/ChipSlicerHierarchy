@@ -14,7 +14,7 @@
   "autoCollapse": "同じ階層を自動で折りたたむ",
   "badgeBg": "背景",
   "badgeBorder": "枠線の色",
-  "badgeFontSize": "フォント サイズ (px)",
+  "badgeFontSize": "フォント サイズ",
   "badgeFormat": "書式",
   "badgeText": "テキストの色",
   "chipGap": "間隔 (px)",
@@ -157,5 +157,6 @@
   "Enum_signal": "Signal (Pro)",
   "Enum_aurora": "Aurora (Pro)",
   "Enum_terrace": "Terrace (Pro)",
-  "Pro_Style": "コレクションのスタイル"
+  "Pro_Style": "コレクションのスタイル",
+  "Prop_style_copyFormat": "書式のコピーと貼り付け"
 }

@@ -16,6 +16,8 @@ import {
 } from "powerbi-visuals-utils-onobjectutils";
 import { VisualSettingsModel, TEMPLATES, COLECCION, FX_COLORS, mezcla, textoSobre, contraste, paletaColeccion } from "./settings";
 import { createProWatermark, renderProWatermark } from "./comun/watermark";
+import { fontStack, ptToPx, formatValue, formatPercent } from "./comun/tipografia";
+import { EspecificacionFormato, PanelFormato, cambiosFormato, crearPanelFormato, especificarFormato } from "./comun/plantilla";
 import { STRINGS } from "./strings";
 import { LANDING_ICON } from "./landingIcon";
 
@@ -526,6 +528,10 @@ export class Visual implements IVisual {
     private focusKey: string | null = null;
     /** Última plantilla vista: al cambiarla editando se aplica de verdad (aplicarPlantilla). */
     private tplVisto: string | null = null;
+    /** 1.5: copiar/pegar formato. El panel es el mismo elemento en cada render (no se pierde lo pegado). */
+    private panelFormato: PanelFormato | null = null;
+    /** Plantilla que trae un formato pegado: ese cambio de plantilla no borra lo pegado (aplicarPlantilla). */
+    private pegado: { tpl: string; en: number } | null = null;
     /** Selección por defecto por valores ya resuelta para este texto. */
     private defaultSig: string | null = null;
     private fmtCache = new Map<string, valueFormatter.IValueFormatter>();
@@ -636,10 +642,13 @@ export class Visual implements IVisual {
         this.target.style.setProperty("--csh-focus-w", w + "px");
     }
 
-    /** Tamaño de texto con la escala del slicer bajo y el mínimo de Accesibilidad (nunca por debajo de 8 px al encoger). */
-    private fsz(px: number): number {
-        const min = Math.min(24, Math.max(6, Number(this.settings?.accessibilityCard?.minTextSize?.value) || 8));
-        const v = Number(px) || min;
+    /**
+     * Tamaño de texto en px a partir del tamaño del panel (pt, 1.5), con la escala del slicer bajo y el mínimo de
+     * Accesibilidad (pt). Al encoger nunca baja de 8 px.
+     */
+    private fsz(pt: number): number {
+        const min = ptToPx(Math.min(24, Math.max(6, Number(this.settings?.accessibilityCard?.minTextSize?.value) || 7)));
+        const v = Number(pt) > 0 ? ptToPx(Number(pt)) : min;
         return Math.max(min, Math.min(v, Math.max(8, Math.round(v * this.escala * 2) / 2)));
     }
 
@@ -661,7 +670,7 @@ export class Visual implements IVisual {
         const h0 = Number(s.chipHeight.value) || 34;
         const fs = this.fsz(s.fontSize.value as number);
         const h = this.escala < 1 ? Math.max(Math.ceil(fs * 1.3 + 6), Math.round(h0 * this.escala)) : h0;
-        return fs > (Number(s.fontSize.value) || 0) ? Math.max(h, Math.ceil(fs * 1.3 + 8)) : h;
+        return fs > ptToPx(Number(s.fontSize.value) || 0) ? Math.max(h, Math.ceil(fs * 1.3 + 8)) : h;
     }
 
     private interactionsAllowed(): boolean {
@@ -850,7 +859,13 @@ export class Visual implements IVisual {
         this.settings = this.formattingSettingsService.populateFormattingSettingsModel(VisualSettingsModel, dv);
         this.leerAltoContraste();
         const hayNiveles = !!dv?.categorical?.categories?.some(c => (c.source.roles as any)?.["categories"]);
-        if (!dv || !hayNiveles) { this.dataView = dv ?? null; this.showLanding(); return; }
+        if (!dv || !hayNiveles) {
+            this.dataView = dv ?? null;
+            this.panelFormato?.el.remove();
+            this.panelFormato = null;
+            this.showLanding();
+            return;
+        }
 
         this.dataView = dv;
         if (this.lastLocale !== this.host.locale) { this.fmtCache.clear(); this.lastLocale = this.host.locale; }
@@ -866,7 +881,9 @@ export class Visual implements IVisual {
         const tpl = String(objs?.style?.template ?? "report");
         const tplPintado = COLECCION.indexOf(tpl) >= 0 && !this.permitir(PRO_STYLE) ? "report" : tpl;
         this.applyTemplateDefaults(tplPintado, objs);
-        if (this.editando && this.tplVisto !== null && this.tplVisto !== tpl) this.aplicarPlantilla(tpl);
+        const pegando = !!this.pegado && this.pegado.tpl === tpl && Date.now() - this.pegado.en < 5000;
+        if (pegando) this.pegado = null;
+        if (this.editando && !pegando && this.tplVisto !== null && this.tplVisto !== tpl) this.aplicarPlantilla(tpl);
         this.tplVisto = tpl;
 
         const s = this.settings.chipSettingsCard;
@@ -1185,6 +1202,7 @@ export class Visual implements IVisual {
         const searchWasFocused = hadFocus && active.tagName === "INPUT";
         const barWasFocused = hadFocus && active.classList.contains("csh-bar");
         const prevScroll = (this.target.querySelector(".csh-scroll") as HTMLElement)?.scrollTop ?? 0;
+        const focoEnPanel = hadFocus && !!this.panelFormato && this.panelFormato.el.contains(active);
 
         const isHC   = !!this.hc;
         const s      = this.settings.chipSettingsCard;
@@ -1195,7 +1213,7 @@ export class Visual implements IVisual {
 
         const root = document.createElement("div");
         root.className = "csh-root";
-        root.style.fontFamily = isHC ? "system-ui" : String(s.fontFamily?.value || "'Segoe UI', sans-serif");
+        root.style.fontFamily = isHC ? "system-ui" : fontStack(String(s.fontFamily?.value || ""));
 
         // Contenido: buscador, reinicio y chips. En modo desplegable va dentro del panel.
         const body = document.createElement("div");
@@ -1273,7 +1291,40 @@ export class Visual implements IVisual {
 
         this.renderGuide(isHC);
         this.renderMarcaDeAgua();
+        this.renderFormatPanel();
+        if (focoEnPanel && active && this.target.contains(active)) active.focus();
         this.markSubSelectables();
+    }
+
+    /**
+     * Copiar y pegar formato (1.5, pieza común plantilla.ts), gratis. Viaja el aspecto; se queda lo que decide qué se
+     * filtra o cómo se lee la cifra: selección (múltiple, forzada, solo hojas, vacíos, por defecto), formato de la
+     * etiqueta de valor, textos y accesibilidad.
+     */
+    private static readonly FORMATO_FUERA = ["style.guide", "style.copyFormat", "chipSettings.multiSelect", "chipSettings.forceSelection",
+        "chipSettings.leafOnly", "chipSettings.hideBlank", "chipSettings.defaultSelection", "valueSettings.valueFormat", "accessibility"];
+
+    private renderFormatPanel(): void {
+        const objs: any = this.dataView?.metadata?.objects ?? {};
+        const pedido = this.editando && !this.formatMode && this.interactionsAllowed() && objs?.style?.copyFormat === true;
+        if (!pedido) { this.panelFormato?.el.remove(); this.panelFormato = null; return; }   // al cerrarlo se olvida lo pegado
+        const spec = () => especificarFormato(new VisualSettingsModel().cards as any[], Visual.FORMATO_FUERA);
+        const objetos = () => this.dataView?.metadata?.objects as any;
+        if (!this.panelFormato) {
+            this.panelFormato = crearPanelFormato({
+                visual: "chip-slicer-hierarchy", nombre: "Chip Slicer Hierarchy", locale: String(this.host?.locale || "en-US"), spec, objetos,
+                aplicar: nuevo => this.pegarFormato(nuevo, spec()),
+                cerrar: () => this.persistir("style", { copyFormat: false })
+            });
+        }
+        if (this.panelFormato.el.parentNode !== this.target) this.target.appendChild(this.panelFormato.el);
+        this.panelFormato.colores(this.hc ? { fondo: this.hc.bg, texto: this.hc.fg, borde: this.hc.sel } : null);
+    }
+
+    private pegarFormato(nuevo: any, spec: EspecificacionFormato): void {
+        const c: any = cambiosFormato(nuevo, this.dataView?.metadata?.objects as any, spec, { style: { copyFormat: false } });
+        this.pegado = { tpl: String(nuevo?.style?.template ?? "report"), en: Date.now() };
+        this.host.persistProperties(c);
     }
 
     private levelNames(): string {
@@ -1332,7 +1383,8 @@ export class Visual implements IVisual {
             border:1px solid ${this.hc ? this.hc.fg : (ss.searchBorder.value?.value ?? "#D1D5DB")};
             background:${this.hc ? this.hc.bg : (ss.searchBg.value?.value ?? "#FFFFFF")};
             color:${this.hc ? this.hc.fg : (ss.searchText.value?.value ?? "#374151")};
-            font-size:${this.fsz(13)}px;
+            font-size:${this.fsz(Number(ss.searchFontSize.value) || 10)}px;
+            font-family:${this.hc ? "inherit" : fontStack(String(ss.searchFontFamily.value || ""))};
         `;
         input.addEventListener("input", () => { this.searchQuery = input.value; this.renderChipMode(); });
         input.addEventListener("keydown", (e: KeyboardEvent) => {
@@ -1643,7 +1695,7 @@ export class Visual implements IVisual {
             badge.textContent = badgeText;
             badge.style.cssText = `
                 background:${badgeBg}; color:${badgeFg};
-                font-size:${this.fsz(vs.valueFontSize.value as number)}px;${this.hc ? `border:1px solid ${this.hc.fg};` : ""}
+                font-size:${this.fsz(vs.valueFontSize.value as number)}px;${this.hc ? `border:1px solid ${this.hc.fg};` : `font-family:${fontStack(String(vs.valueFontFamily.value || ""))};`}
                 border-radius:${vs.valueRadius.value}px;
                 padding:0 ${vs.valuePaddingH.value}px;
             `;
@@ -1925,21 +1977,18 @@ export class Visual implements IVisual {
                 const f = formatString || this.measureColumnFormat;
                 try { return this.formatter(f || "#,0.##").format(value); } catch { return String(value); }
             }
+            // 1.5: todo con la cultura del informe (pieza común tipografia.ts), sin toFixed ni "en-US".
             case "number":
-                return value.toLocaleString(this.host.locale || undefined);
+                return formatValue(this.host, value, "#,0.##");
             case "currency":
-                return "$" + value.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+                return formatValue(this.host, value, "\\$#,0.##");
             case "percent": {
                 const total = this.hierarchyManager.getMeasureTotal();
-                if (!total) return "0.0%";
-                return (value / total * 100).toFixed(1) + "%";
+                return formatPercent(this.host, total ? value / total : 0, 1);
             }
             case "compact":
             default:
-                if (abs >= 1e9) return (value / 1e9).toFixed(1) + "B";
-                if (abs >= 1e6) return (value / 1e6).toFixed(1) + "M";
-                if (abs >= 1e3) return (value / 1e3).toFixed(1) + "K";
-                return value.toFixed(0);
+                return abs >= 1e3 ? formatValue(this.host, value, "#,0.0", abs, { precision: 1 }) : formatValue(this.host, value, "#,0");
         }
     }
 
@@ -2181,12 +2230,15 @@ export class Visual implements IVisual {
                 fontFamily: ref("chipSettings", "fontFamily", "fontFamily", "Font"),
                 fontColor: ref("level1Colors", "defaultText", "defaultText", "Inactive text"),
                 background: ref("level1Colors", "defaultBg", "defaultBg", "Inactive background") } as any;
-            case "badge": return { type: Text, fontSize: ref("valueSettings", "valueFontSize", "badgeFontSize", "Font size (px)"),
+            case "badge": return { type: Text, fontSize: ref("valueSettings", "valueFontSize", "badgeFontSize", "Font size"),
+                fontFamily: ref("valueSettings", "valueFontFamily", "fontFamily", "Font"),
                 fontColor: ref("valueSettings", "valueText", "badgeText", "Text color"),
                 background: ref("valueSettings", "valueBg", "badgeBg", "Background") } as any;
             case "reset": return { type: Text, fontColor: ref("hierarchySettings", "resetText", "resetText", "Reset button text"),
                 background: ref("hierarchySettings", "resetBg", "resetBg", "Reset button background") } as any;
-            case "search": return { type: Text, fontColor: ref("searchSettings", "searchText", "badgeText", "Text color"),
+            case "search": return { type: Text, fontSize: ref("searchSettings", "fontSize", "fontSize", "Font size"),
+                fontFamily: ref("searchSettings", "fontFamily", "fontFamily", "Font"),
+                fontColor: ref("searchSettings", "searchText", "badgeText", "Text color"),
                 background: ref("searchSettings", "searchBg", "badgeBg", "Background") } as any;
             case "popup": return { type: Text } as any;
         }
