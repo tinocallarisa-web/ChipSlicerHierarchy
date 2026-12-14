@@ -23,6 +23,9 @@ All notable changes to Chip Slicer Hierarchy are documented here.
   decimal and thousands separators of the report culture (1.234,5 in Spanish, 1,234.5 in English).
 - **The search box shrinks** with a short slicer, together with the chips.
 - The setup guide steps aside while the copy or paste format panel is open.
+- **Chip text stays readable on any background**: when the text colour and the chip colour are too close (contrast
+  below 3:1), the text switches to black or white. Until 1.4 this only happened with an fx colour rule; a dark fixed or
+  template colour on a selected chip could leave dark text on it.
 
 ## [1.4.0.0] - 2026-11-22
 
