@@ -62,7 +62,8 @@ FIELD WELLS
   Categories
 · Values — Required: No · Purpose: One measure, shown as a badge and added up per chip
 · Tooltips — Required: No · Purpose: Extra fields shown on hover (up to 5); report page
-  tooltips are filtered to the chip on the last level
+  tooltips are filtered to the chip on the last level; on a parent chip the page
+  opens empty (use the standard tooltip for every level)
 
 Up to 2,000 rows of the hierarchy are loaded.
 

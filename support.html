@@ -151,7 +151,7 @@
         Categories. The column must hold a Base64 data URI (<code>data:image/png;base64,…</code>); web addresses are not loaded. See the FAQ.</td></tr>
     <tr><td><strong>Values</strong> (optional)</td><td>1 measure</td><td>Shown as a badge on each chip, added up per node: a parent shows the
         total of its children. Also used by colour by value <span class="badge pro">Pro</span> and by cross-highlighting.</td></tr>
-    <tr><td><strong>Tooltips</strong> (optional)</td><td>Up to 5 columns or measures</td><td>Extra fields shown when you hover a chip. Report page tooltips work too (Format → General → Tooltips): the page is filtered to the chip on the last level (one city). On a country or region chip the page is not filtered.</td></tr>
+    <tr><td><strong>Tooltips</strong> (optional)</td><td>Up to 5 columns or measures</td><td>Extra fields shown when you hover a chip. Report page tooltips work too (Format → General → Tooltips): the page is filtered to the chip on the last level (one city). On a country or region chip the page opens empty: a parent chip has no identity of its own in the data Power BI sends. The standard tooltip (fields, path and value) works on every level. Planned for 1.6.</td></tr>
   </table></div>
   <p>The visual loads up to 2,000 rows of the hierarchy (the combinations of level 1, 2 and 3).</p>
 
@@ -332,6 +332,13 @@
     <p>That is by design: selecting inside a chip narrows it (drilling down). The parent is drawn as a parent of the
        selection. To filter the whole parent, unselect the child. A whole branch and a part of another branch filter
        together — see <a href="#which-level">Which chips filter?</a></p>
+  </details>
+  <details>
+    <summary>A report page tooltip shows an empty box on a parent chip</summary>
+    <p>A report page tooltip is filtered only on the chips of the last level (one city). A country or region chip has no
+       identity of its own in the data Power BI sends, so the page opens empty instead of showing one city as if it were
+       the whole country. Use the standard tooltip (Format → General → Tooltips → Default) if you need it on every level:
+       it shows the path, the value and the Tooltips fields. Filtering the page on every level is planned for 1.6.</p>
   </details>
   <details>
     <summary>A level does not appear</summary>
