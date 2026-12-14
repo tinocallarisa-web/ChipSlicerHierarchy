@@ -27,7 +27,7 @@
     th, td { border-bottom: 1px solid #e0e0e0; padding: 6px 10px; text-align: left; vertical-align: top; }
     th { background: #f4f4f4; color: #1a1a2e; }
     .muted { color: #777; font-size: .9rem; }
-    #doc-search { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid #c8c6c4; border-radius: 6px; font-size: 1rem; margin: 10px 0 4px; }
+    #docsearch { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid #c8c6c4; border-radius: 6px; font-size: 1rem; margin: 10px 0 4px; }
     #faq-search { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid #c8c6c4; border-radius: 6px; font: inherit; margin: 6px 0 16px; }
     footer { margin-top: 60px; padding-top: 20px; border-top: 1px solid #e0e0e0; font-size: .9rem; color: #888; }
   </style>
@@ -37,9 +37,9 @@
   <h1>Support — Chip Slicer Hierarchy</h1>
   <p><strong>Publisher:</strong> TCViz &nbsp;|&nbsp;
      <strong>Email:</strong> <a href="mailto:support@tcviz.com">support@tcviz.com</a> &nbsp;|&nbsp;
-     <strong>Version:</strong> 1.4.0.0 &nbsp;|&nbsp;
+     <strong>Version:</strong> 1.5.0.0 &nbsp;|&nbsp;
      <strong>Price:</strong> free, with an optional Pro plan &nbsp;|&nbsp;
-     <span class="muted">docs updated 22 Nov 2026</span></p>
+     <span class="muted">docs updated Dec 2026</span></p>
 
   <p><strong>Help for this visual:</strong>
      <a href="https://tcviz.com/guides/chip-slicer-hierarchy.html">step-by-step guide</a> ·
@@ -49,10 +49,11 @@
      <a href="https://github.com/tinocallarisa-web/ChipSlicerHierarchy/issues">issue tracker</a>.
      While you edit, a setup guide also appears inside the visual.</p>
 
-  <input id="doc-search" type="search" placeholder="Search the documentation…" aria-label="Search the documentation" />
+  <input id="docsearch" type="search" placeholder="Search the documentation…" aria-label="Search the documentation" />
   <p id="doc-status" class="muted" role="status" aria-live="polite"></p>
 
   <nav>
+    <a href="#whats-new">What's new</a>
     <a href="#quick-start">Quick start</a>
     <a href="#fields">Fields</a>
     <a href="#selection">Selection</a>
@@ -82,7 +83,35 @@
   </div>
   <p class="muted">Also on YouTube: <a href="https://www.youtube.com/watch?v=hgMz9ef160U">https://www.youtube.com/watch?v=hgMz9ef160U</a></p>
 
-  <h2 id="whats-new">What's new in 1.4.0.0</h2>
+  <h2 id="whats-new">What's new in 1.5.0.0</h2>
+  <ul>
+    <li><strong>Copy or paste format</strong>, free: copy the look of one slicer and paste it into another. See
+        <a href="#copy-format">Copy or paste format</a>.</li>
+    <li><strong>Text sizes in points</strong>, like Power BI's own visuals. The default chip text, 9 pt, is the same size as
+        the old 12 px.</li>
+    <li><strong>Font and size for the search box</strong> <span class="badge pro">Pro</span> and <strong>font for the value
+        badge</strong>.</li>
+    <li><strong>Numbers follow the report's language</strong> on the value badge: 1.234,5 in Spanish, 1,234.5 in English.</li>
+    <li><strong>"(Blank)"</strong> on blank values, and a search box that shrinks with a short slicer.</li>
+  </ul>
+  <p><strong>Updating from 1.4:</strong> a text size you set in an earlier version is now read as points, so it looks
+     about a third larger. Lower it to keep the earlier look (12 → 9, 10 → 8). Full details in the
+     <a href="changelog.html">changelog</a>.</p>
+
+  <h2 id="copy-format">Copy or paste format</h2>
+  <ol>
+    <li>Select the slicer whose look you like. Format → Style template → turn on <strong>Copy or paste format</strong>.</li>
+    <li>A panel opens inside the visual. Choose <strong>Copy</strong>: the format is copied as text (if the browser blocks
+        the clipboard, the text stays selected in the box; press Ctrl+C).</li>
+    <li>Select another Chip Slicer Hierarchy, turn on Copy or paste format, paste the text into the box and choose
+        <strong>Apply</strong>. The panel closes.</li>
+  </ol>
+  <p>Colours, fonts, sizes, layout, images, value badge, hierarchy and the template travel. Selection behaviour
+     (multi-select, force selection, leaf-only, hide blanks, default selection), the badge number format and the
+     Accessibility card stay as they are in the target slicer. The panel only appears while you edit; reading view never
+     shows it. It is free, and a Pro option pasted without a licence is drawn as a Pro preview, as anywhere else.</p>
+
+  <h2 id="whats-new-14">What's new in 1.4.0.0</h2>
   <ul>
     <li><strong>Selections at different levels filter together</strong>: all of Spain plus Auvergne in France shows exactly
         that. Until 1.3 only the deepest level was used. Drilling down still narrows: Spain and then Catalonia is Catalonia
@@ -223,20 +252,20 @@
   <!-- FORMAT -->
   <h2 id="format">Format pane reference</h2>
   <h3>Style template</h3>
-  <p>Template · Setup guide.</p>
+  <p>Template · Copy or paste format · Setup guide.</p>
   <h3>Chip Style</h3>
   <p>Layout (Horizontal, Vertical) · Multi-select · Force selection · Leaf-only selection · Hide blank values · Default selection (None, First
-     value, These values) · Default values · Chip height · Border radius · Font · Font size · Gap · Horizontal padding ·
+     value, These values) · Default values · Chip height · Border radius · Font · Font size (pt) · Gap · Horizontal padding ·
      Show 'All' button · 'All' button text.</p>
   <h3>Drop-down <span class="badge pro">Pro</span></h3>
   <p>Drop-down mode · Label (empty = the names of the levels, e.g. “Country › Region › City”).</p>
   <h3>Search <span class="badge pro">Pro</span></h3>
-  <p>Show search box · Highlight matches · Show result count · Placeholder text · Background · Border color · Text color.</p>
+  <p>Show search box · Highlight matches · Show result count · Placeholder text · Font · Font size (pt) · Background · Border color · Text color.</p>
   <h3>Images</h3>
   <p>Image height · Image position (Left of label, Above label) · Image border radius.</p>
   <h3>Value Badge</h3>
   <p>Show value badge · Format (Model format, Compact K/M/B, Number, Currency, Percentage; Compact is the default) ·
-     Background · Text color · Font size · Border radius · Horizontal padding · Show in tooltip.</p>
+     Background · Text color · Font · Font size (pt) · Border radius · Horizontal padding · Show in tooltip.</p>
   <h3>Value Heatmap <span class="badge pro">Pro</span></h3>
   <p>Color chips by value · Low value · High value.</p>
   <h3>Hierarchy</h3>
@@ -252,7 +281,7 @@
      background rule and no text rule, the text switches to black or white if it could not be read. Colour by value
      <span class="badge pro">Pro</span> replaces the inactive colours, rules included.</p>
   <h3>Accessibility</h3>
-  <p>High contrast (Automatic (Windows setting), On) · Focus color · Focus width (1–6 px) · Minimum text size (6–24, default 8).</p>
+  <p>High contrast (Automatic (Windows setting), On) · Focus color · Focus width (1–6 px) · Minimum text size (6–24 pt, default 7).</p>
 
   <h2 id="languages">Languages, number formats and accessibility</h2>
   <ul>
@@ -527,16 +556,16 @@
   <!-- CONTACT -->
   <h2 id="contact">Contact &amp; issues</h2>
   <div class="card">
-    <p>Questions, licences, bugs or ideas: write to <a href="mailto:support@tcviz.com">support@tcviz.com</a>. A person answers —
+    <p>Questions, licences, bugs or ideas: write to <a href="mailto:support@tcviz.com">support@tcviz.com</a>. Support is human: a person reads and replies to every message —
        the developer of the visual, not a bot.</p>
     <p>Bug reports are also welcome on <a href="https://github.com/tinocallarisa-web/ChipSlicerHierarchy/issues">GitHub Issues</a>.
-       Please include the visual version (1.4.0.0), Power BI Desktop or service, the number of levels and a screenshot.</p>
+       Please include the visual version (1.5.0.0), Power BI Desktop or service, the number of levels and a screenshot.</p>
     <p>Product page: <a href="https://tcviz.com/product/chip-slicer-hierarchy/">tcviz.com/product/chip-slicer-hierarchy</a> ·
        Version history: <a href="changelog.html">Changelog</a>.</p>
   </div>
 
   <footer>
-    Chip Slicer Hierarchy 1.4.0.0 by TCViz &nbsp;|&nbsp;
+    Chip Slicer Hierarchy 1.5.0.0 by TCViz &nbsp;|&nbsp;
     <a href="https://tcviz.com/product/chip-slicer-hierarchy/">tcviz.com</a> &nbsp;|&nbsp;
     <a href="privacy.html">Privacy Policy</a> &nbsp;|&nbsp;
     <a href="terms.html">Terms of Use</a>
@@ -545,7 +574,7 @@
   <script>
     // Buscador de toda la página: muestra solo las secciones con el texto, sin red.
     (function () {
-      var input = document.getElementById('doc-search'), status = document.getElementById('doc-status');
+      var input = document.getElementById('docsearch'), status = document.getElementById('doc-status');
       var sections = [];
       document.querySelectorAll('h2[id]').forEach(function (h) {
         var nodes = [h], n = h.nextElementSibling;

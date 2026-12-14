@@ -5,7 +5,8 @@ pintado en un navegador sin cabeza, con los datos de Begudes Nord (empresa ficti
 TCViz (fondo #FAF9F5, tarjetas blancas, Poppins, paleta del tema TCViz). Misma receta que Tile Grid Map Pro 1.3.
 
 Escribe en assets/: Screenshot_1.png (selecciones en niveles distintos), Screenshot_2.png (desplegable y buscador, Pro)
-y Screenshot_3.png (Report theme y estilos de la colección). Las cifras de las tarjetas se calculan de los datos.
+y Screenshot_3.png (Report theme y estilos de la colección),
+Screenshot_4.png (copiar y pegar formato, 1.5) y Screenshot_5.png (encaje en mosaicos pequeños, 1.5). Las cifras de las tarjetas se calculan de los datos.
 
     node build-test.js && python tools/simulador/imagenes.py
 """
@@ -103,11 +104,11 @@ async def montar(b, html, hosts):
     stub = stub.replace(stub[stub.index("  colorPalette:"):stub.index("  licenseManager")], "  " + PALETA + "\n")
     await pg.add_script_tag(content=stub)
     await pg.add_script_tag(path=os.path.join(H.DROP, "visual.js"))
-    for hid, dv, w, h, f in hosts:
-        # viewMode 0 (lectura): sin la guía de configuración, como lo ve quien lee el informe.
-        await pg.evaluate("""([g, id, dv, w, h, f]) => { const v = powerbi.visuals.plugins[g].create({ element: document.getElementById(id), host: __host });
-            window['v_' + id] = v; v.update({ dataViews: [dv], viewport: {width: w, height: h}, type: 2, operationKind: 0, viewMode: 0, jsonFilters: f || [] }); }""",
-                          [guid, hid, dv, w, h, f])
+    for hid, dv, w, h, f, *modo in hosts:
+        # viewMode 0 (lectura): sin la guía de configuración, como lo ve quien lee el informe; 1 = edición (panel de formato).
+        await pg.evaluate("""([g, id, dv, w, h, f, m]) => { const v = powerbi.visuals.plugins[g].create({ element: document.getElementById(id), host: __host });
+            window['v_' + id] = v; v.update({ dataViews: [dv], viewport: {width: w, height: h}, type: 2, operationKind: 0, viewMode: m, jsonFilters: f || [] }); }""",
+                          [guid, hid, dv, w, h, f, modo[0] if modo else 0])
     await pg.wait_for_timeout(600)
     return pg
 
@@ -197,8 +198,86 @@ async def main():
                           [(f"e_{t}", dataview(filas, objects=o_e(t)), w3 - 12, h3 - 12, [cat]) for t, _ in estilos])
         await pg.screenshot(path=os.path.join(ASSETS, "Screenshot_3.png"), clip={"x": 0, "y": 0, "width": 1366, "height": 768})
         await pg.close()
+
+        # 4 · Copiar y pegar formato (1.5, gratis): el origen con el panel abierto y el texto copiado; el destino ya pegado.
+        w4, h4 = 470, 610
+        aspecto = {"style": {"template": "soft"},
+                   "chipSettings": {"chipRadius": 14, "fontSize": 10, "fontFamily": "Georgia, serif", "multiSelect": True},
+                   "valueSettings": {"showValue": True, "valueFormat": "compact", "valueFontFamily": "Georgia, serif"},
+                   "level1Colors": {"activeBg": {"solid": {"color": "#8C3B2E"}}, "activeBorder": {"solid": {"color": "#8C3B2E"}}}}
+        origen = json.loads(json.dumps(aspecto))
+        origen["style"]["copyFormat"] = True
+        cuerpo = (f'<div style="display:flex;gap:16px"><div><div class="titulo">1 · Style one slicer, choose Copy</div>'
+                  f'<div class="tarjeta host" id="s4a" style="width:{w4}px;height:{h4}px;padding:6px"></div></div>'
+                  f'<div><div class="titulo">2 · Paste into another one, choose Apply</div>'
+                  f'<div class="tarjeta host" id="s4b" style="width:{w4}px;height:{h4}px;padding:6px"></div></div></div>')
+        lat = ('<div class="tarjeta"><h3>Copy or paste format</h3><p>Free. Format → Style template → <b>Copy or paste format</b> '
+               'opens a small panel in the visual. Copy the look as text, paste it into another Chip Slicer Hierarchy, Apply.</p></div>'
+               '<div class="tarjeta"><h3>What travels</h3><p>Colours, fonts, sizes, layout, images, value badge, hierarchy and the '
+               'template. What each slicer does — multi-select, default selection, hide blanks — stays as it is.</p></div>'
+               '<div class="tarjeta"><h3>Text in points</h3><p>Font sizes in pt, like Power BI&#39;s own visuals: 9 pt here is 9 pt in a '
+               'native slicer or table next to it.</p></div>')
+        pg = await montar(b, plantilla("Same look on every slicer of the page", sub, cuerpo, lat, 330),
+                          [("s4a", dataview(filas, objects=origen), w4 - 12, h4 - 12, [cat], 1),
+                           ("s4b", dataview(filas, objects=aspecto), w4 - 12, h4 - 12, [cat])])
+        await pg.evaluate("() => { document.execCommand = () => false; }")
+        await pg.click("#s4a .tcviz-formato button:has-text('Copy')")
+        await pg.wait_for_timeout(200)
+        await pg.screenshot(path=os.path.join(ASSETS, "Screenshot_4.png"), clip={"x": 0, "y": 0, "width": 1366, "height": 768})
+        await pg.close()
+
+        # 5 · Encaje (1.5): el mismo slicer en una banda de cabecera, un mosaico pequeño, una barra lateral y un mosaico mediano.
+        banda = ("t5a", 640, 56, "Header band · 640×56", {"chipSettings": {"multiSelect": True}})
+        pequeno = [("t5b", 300, 130, "Small tile · 300×130", badge),
+                   ("t5e", 300, 330, "Dark template · 300×330", dict(badge, style={"template": "dark"}))]
+        resto = [("t5c", 200, 500, "Sidebar · 200×500", dict(badge, chipSettings={"multiSelect": True, "layout": "vertical"})),
+                 ("t5d", 420, 500, "Tile · 420×500", badge)]
+        celda = lambda i, w, h, n: (f'<div><div class="titulo">{n}</div>'
+                                    f'<div class="tarjeta host" id="{i}" style="width:{w}px;height:{h}px;padding:4px"></div></div>')
+        cuerpo = (f'<div style="display:flex;flex-direction:column;gap:14px">{celda(*banda[:4])}'
+                  f'<div style="display:flex;gap:16px;align-items:flex-start"><div style="display:flex;flex-direction:column;gap:12px">{"".join(celda(*t[:4]) for t in pequeno)}</div>'
+                  f'{"".join(celda(*t[:4]) for t in resto)}</div></div>')
+        lat = ('<div class="tarjeta"><h3>Fits the tile you give it</h3><p>In a short box the text, chips and search box shrink just '
+               'enough for one row (down to 60 %), never below the minimum text size. Long names end in an ellipsis and keep the '
+               'full name in the tooltip.</p></div>'
+               '<div class="tarjeta"><h3>Numbers in your language</h3><p>The value badge uses the separators of the report: '
+               '1.234,5 in Spanish, 1,234.5 in English.</p></div>')
+        pg = await montar(b, plantilla("From a header band to a sidebar", sub, cuerpo, lat, 330),
+                          [(i, dataview(filas, objects=o), w - 8, h - 8, [cat]) for i, w, h, _, o in [banda] + pequeno + resto])
+        await pg.screenshot(path=os.path.join(ASSETS, "Screenshot_5.png"), clip={"x": 0, "y": 0, "width": 1366, "height": 768})
+        await pg.close()
+
+        # infographic-pro · qué añade el plan Pro, con el visual real: buscador + color por valor, y un estilo de la colección.
+        w6, h6 = 500, 600
+        o6 = dict(badge, searchSettings={"showSearch": True}, heatmapSettings={"showHeatmap": True})
+        o7 = {"style": {"template": "boardroom"}, "chipSettings": {"multiSelect": True}, "valueSettings": {"showValue": True},
+              "popup": {"show": True, "label": "Territory"}}
+        cuerpo = (f'<div style="display:flex;gap:16px"><div><div class="titulo">Search + colour by value</div>'
+                  f'<div class="tarjeta host" id="p1" style="width:{w6}px;height:{h6}px;padding:6px"></div></div>'
+                  f'<div><div class="titulo">Drop-down mode · Boardroom style</div>'
+                  f'<div class="tarjeta host" id="p2" style="width:{w6 - 120}px;height:{h6}px;padding:6px"></div></div></div>')
+        filas_pro = "".join(f'<div style="display:flex;gap:8px;margin:0 0 9px"><span style="color:#3E9C5B;font-weight:600">✓</span>'
+                            f'<p><b>{t}</b> — {d}</p></div>' for t, d in [
+                                ("Search box", "every level, matches marked and counted"),
+                                ("Colour by value", "chips tinted by their measure, within each level"),
+                                ("Drop-down mode", "one bar with the selection; the tree opens on click"),
+                                ("Six collection styles", "Boardroom, Ledger, Editorial, Signal, Aurora, Terrace")])
+        lat = (f'<div class="tarjeta"><h3>Pro adds</h3>{filas_pro}</div>'
+               '<div class="tarjeta"><h3>Free keeps</h3><p>Three levels, picks at different levels that add up, Report theme and '
+               'six templates, fx colours, default and forced selection, images, value badges, copy or paste format, accessibility, '
+               'keyboard, twelve languages.</p></div>'
+               '<div class="tarjeta"><h3>Try before you buy</h3><p>Without a licence, Pro options are drawn under a '
+               '“Pro preview” mark while you edit, on your own data.</p></div>')
+        pg = await montar(b, plantilla("What the Pro plan adds", sub, cuerpo, lat, 330),
+                          [("p1", dataview(filas, objects=o6), w6 - 12, h6 - 12, []),
+                           ("p2", dataview(filas, objects=o7), w6 - 132, h6 - 12, [cat])])
+        await pg.fill("#p1 .csh-search input", "ca")
+        await pg.click("#p2 .csh-bar")
+        await pg.wait_for_timeout(300)
+        await pg.screenshot(path=os.path.join(ASSETS, "infographic-pro.png"), clip={"x": 0, "y": 0, "width": 1366, "height": 768})
+        await pg.close()
         await b.close()
-    print("assets/Screenshot_1-3.png ·", f"selección {eur(venta)} ({venta / total:.0%}), {pv} puntos de venta")
+    print("assets/Screenshot_1-5.png e infographic-pro.png ·", f"selección {eur(venta)} ({venta / total:.0%}), {pv} puntos de venta")
 
 
 if __name__ == "__main__":

@@ -1,7 +1,19 @@
-# Chip Slicer Hierarchy — Tips & Hints (v1.4.0.0)
+# Chip Slicer Hierarchy — Tips & Hints (v1.5.0.0)
 
 Paste into the "Tips & Hints" page of the sample `.pbix`.
 See `TIPS-AND-HINTS-PLAIN.txt` for a version safe to paste into a Power BI text box.
+
+## What's New in 1.5.0.0
+
+- **Copy or paste format** (free) — Format → Style template → Copy or paste format: copy the look of one slicer,
+  paste it into another and choose Apply. Selection behaviour, badge number format and accessibility are not copied.
+- **Text sizes in points**, like Power BI's own visuals. Default chip text 9 pt = the old 12 px.
+- **Font and size for the search box (Pro)** and **font for the value badge**.
+- **Numbers follow the report's language** on the value badge (1.234,5 in Spanish, 1,234.5 in English).
+- **"(Blank)"** on blank values; the search box shrinks with a short slicer.
+
+**Updating from 1.4:** a text size set in an earlier version is read as points and looks about a third larger;
+lower it to keep the earlier look (12 → 9, 10 → 8).
 
 ## What's New in 1.4.0.0
 
@@ -75,19 +87,19 @@ what you have not changed yourself; picking one replaces the colours it defines.
 
 ## Format Pane
 
-- **Style template** — template, setup guide
+- **Style template** — template, copy or paste format, setup guide
 - **Chip Style** — layout, multi-select, force selection, leaf-only, hide blanks, default selection and
-  values, chip height / radius / font / font size / gap / padding, "All" button
+  values, chip height / radius / font / font size (pt) / gap / padding, "All" button
 - **Drop-down (Pro)** — drop-down mode, label
-- **Search (Pro)** — search box, highlight matches, result count, placeholder, colours
+- **Search (Pro)** — search box, highlight matches, result count, placeholder, font and size, colours
 - **Images** — image height, position (left / above), border radius
 - **Value Badge** — show, format (Model format / Compact / Number / Currency / Percentage;
-  Compact is the default), colours, size, show in tooltip
+  Compact is the default), colours, font, size, show in tooltip
 - **Value Heatmap (Pro)** — colour chips by value, low and high colours
 - **Hierarchy** — indent per level, expand icon, auto-collapse siblings, reset button
 - **Level 1 / 2 / 3 Colors** — inactive, active and (levels 1 and 2) parent-of-selection colours;
   fx on inactive and active background and text
-- **Accessibility** — high contrast (Automatic / On), focus colour and width, minimum text size
+- **Accessibility** — high contrast (Automatic / On), focus colour and width, minimum text size (pt)
 
 With *Format* on, click a chip, a badge, the ✕, the search box or the drop-down bar to
 format it in place.
@@ -154,7 +166,8 @@ closes the drop-down. Shift+F10 opens the context menu.
 English, Spanish, Portuguese (Brazil, Portugal), French, German, Italian, Dutch, Polish,
 Japanese, Chinese (Simplified) and Korean, following Power BI. Dates and numbers on chips
 use the column's format; the badge with *Model format* uses the measure's format string,
-dynamic format strings included.
+dynamic format strings included. Number, Currency, Percentage and Compact use the
+separators of the report's language.
 
 ## Images — Format Required & How to Generate Them
 
@@ -223,12 +236,13 @@ requests or Base64 encoding.
 
 ## Tips & Best Practices
 
+- Same look on several slicers: style one, then Copy or paste format into the others.
 - Keep Level 1 labels short — long labels make the chips wrap on narrow visuals.
 - A one-line slicer in a header band: make it low; text and chips shrink to fit.
 - Force selection for pages that make no sense unfiltered (one country at a time).
 - With dark report themes, Report theme follows the theme; Dark or Aurora (Pro) are fixed alternatives.
 - Use the vertical layout for tall, narrow sidebars.
-- Hide blank values is on by default; turn it off to show blank chips.
+- Hide blank values is on by default; turn it off to show blank chips, labelled "(Blank)".
 - Use the Compact badge format (K / M / B) for large numbers, or Model format to match the measure.
 - Use small, square images for the chips.
 - In drop-down mode, size the visual for the open list and keep the space below the bar free.

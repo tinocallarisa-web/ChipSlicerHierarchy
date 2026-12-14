@@ -1,13 +1,12 @@
-Chip Slicer Hierarchy 1.4.0.0 - GUID chipSlicerHierarchy
+Chip Slicer Hierarchy 1.5.0.0 - GUID chipSlicerHierarchy
 Repo, branch certification: https://github.com/tinocallarisa-web/ChipSlicerHierarchy/tree/certification
 Docs: https://tinocallarisa-web.github.io/ChipSlicerHierarchy/support.html (+privacy, terms, changelog)
 Video: https://www.youtube.com/watch?v=hgMz9ef160U
 
 WHY THIS SUBMISSION
-Replaces 1.3.0.0. Same objects/properties; new ones added. Selections at different
-levels filter together (tuple filter; one level = basic filter as before). Report theme
-(default), six collection styles (new Pro feature), Accessibility card, fx on chip
-colours, force selection, text that shrinks in a short slicer.
+Replaces 1.4.0.0. Same objects/properties; new ones added. Text sizes in pt (ptToPx),
+font pickers for search and value badge, numbers formatted with the host culture, free
+"Copy or paste format" panel (style.copyFormat), "(Blank)" label, search box shrinks.
 
 PRO PREVIEW
 Without a licence, IN EDIT MODE ONLY, Pro features (search, colour by value, drop-down,
@@ -27,9 +26,9 @@ TESTING - PRO (plan "chipslicer-hierarchy-pro")
 Search, colour by value, drop-down and collection styles: no watermark, no notice.
 
 PERSISTPROPERTIES
-Only on a click in the setup guide and once when the template is changed in the format
-pane. Never in the selection callback. Force selection and default selection apply a
-filter (applyJsonFilter), not properties.
+Only on a click (setup guide, Apply/close in the format panel) and once when the template
+changes in the format pane. Never in the selection callback. Force/default selection
+apply a filter (applyJsonFilter), not properties.
 
 PRIVACY
 No network, telemetry, cookies or storage. privileges: []. No innerHTML in src/. Images

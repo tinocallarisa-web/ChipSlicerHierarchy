@@ -646,9 +646,10 @@ export class Visual implements IVisual {
      * Tamaño de texto en px a partir del tamaño del panel (pt, 1.5), con la escala del slicer bajo y el mínimo de
      * Accesibilidad (pt). Al encoger nunca baja de 8 px.
      */
-    private fsz(pt: number): number {
+    /** px → px: recibe el tamaño ya convertido (ptToPx en la llamada) y aplica el mínimo y la escala. */
+    private fsz(px: number): number {
         const min = ptToPx(Math.min(24, Math.max(6, Number(this.settings?.accessibilityCard?.minTextSize?.value) || 7)));
-        const v = Number(pt) > 0 ? ptToPx(Number(pt)) : min;
+        const v = Number(px) > 0 ? Number(px) : min;
         if (this.escala >= 1) return Math.max(min, v);
         return Math.max(min, Math.min(v, Math.max(8, Math.round(v * this.escala * 2) / 2)));
     }
@@ -669,7 +670,7 @@ export class Visual implements IVisual {
     private altoChip(): number {
         const s = this.settings.chipSettingsCard;
         const h0 = Number(s.chipHeight.value) || 34;
-        const fs = this.fsz(s.fontSize.value as number);
+        const fs = this.fsz(ptToPx(s.fontSize.value as number));
         const h = this.escala < 1 ? Math.max(Math.ceil(fs * 1.3 + 6), Math.round(h0 * this.escala)) : h0;
         return fs > ptToPx(Number(s.fontSize.value) || 0) ? Math.max(h, Math.ceil(fs * 1.3 + 8)) : h;
     }
@@ -1356,7 +1357,7 @@ export class Visual implements IVisual {
         car.textContent = this.popupOpen ? "▴" : "▾";
         car.setAttribute("aria-hidden", "true");
         bar.appendChild(lbl); bar.appendChild(sum); bar.appendChild(car);
-        bar.style.fontSize = `${this.fsz(s.fontSize.value as number)}px`;
+        bar.style.fontSize = `${this.fsz(ptToPx(s.fontSize.value as number))}px`;
         if (this.hc) Object.assign(bar.style, { background: this.hc.bg, color: this.hc.fg, borderColor: this.hc.fg });
         bar.addEventListener("click", (e) => {
             e.stopPropagation();
@@ -1384,7 +1385,7 @@ export class Visual implements IVisual {
             border:1px solid ${this.hc ? this.hc.fg : (ss.searchBorder.value?.value ?? "#D1D5DB")};
             background:${this.hc ? this.hc.bg : (ss.searchBg.value?.value ?? "#FFFFFF")};
             color:${this.hc ? this.hc.fg : (ss.searchText.value?.value ?? "#374151")};
-            font-size:${this.fsz(Number(ss.searchFontSize.value) || 10)}px;
+            font-size:${this.fsz(ptToPx(Number(ss.searchFontSize.value) || 10))}px;
             font-family:${this.hc ? "inherit" : fontStack(String(ss.searchFontFamily.value || ""))};
         `;
         input.addEventListener("input", () => { this.searchQuery = input.value; this.renderChipMode(); });
@@ -1698,7 +1699,7 @@ export class Visual implements IVisual {
             badge.textContent = badgeText;
             badge.style.cssText = `
                 background:${badgeBg}; color:${badgeFg};
-                font-size:${this.fsz(vs.valueFontSize.value as number)}px;${this.hc ? `border:1px solid ${this.hc.fg};` : `font-family:${fontStack(String(vs.valueFontFamily.value || ""))};`}
+                font-size:${this.fsz(ptToPx(vs.valueFontSize.value as number))}px;${this.hc ? `border:1px solid ${this.hc.fg};` : `font-family:${fontStack(String(vs.valueFontFamily.value || ""))};`}
                 border-radius:${vs.valueRadius.value}px;
                 padding:0 ${vs.valuePaddingH.value}px;
             `;
@@ -1916,7 +1917,7 @@ export class Visual implements IVisual {
         const s  = this.settings.chipSettingsCard;
         const h  = this.altoChip();
         const r  = s.chipRadius.value as number;
-        const fs = this.fsz(s.fontSize.value as number);
+        const fs = this.fsz(ptToPx(s.fontSize.value as number));
         // El relleno lateral encoge con el slicer bajo, como el texto.
         const ph = Math.round((Number(s.chipPaddingH.value) || 0) * this.escala);
 

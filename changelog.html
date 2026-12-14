@@ -23,11 +23,25 @@
 </head>
 <body>
   <h1>Changelog — Chip Slicer Hierarchy</h1>
-  <p class="meta">Current version <strong>1.4.0.0</strong> &nbsp;|&nbsp;
+  <p class="meta">Current version <strong>1.5.0.0</strong> &nbsp;|&nbsp;
     <a href="support.html">Support</a> &nbsp;|&nbsp;
     <a href="mailto:support@tcviz.com">support@tcviz.com</a></p>
 
   <p>All notable changes to Chip Slicer Hierarchy are documented here.</p>
+  <h2 id="v1.5.0.0">1.5.0.0</h2>
+  <h3 class="kind kind-added">Added</h3>
+  <ul>
+  <li><strong>Copy or paste format</strong> (free): Format → Style template → Copy or paste format opens a small panel in the visual. Copy writes the look of this slicer as text; paste it into another Chip Slicer Hierarchy and choose Apply. Colours, fonts, sizes, layout, images, badge, hierarchy and the template travel; selection behaviour (multi-select, force selection, leaf-only, hide blanks, default selection), the badge number format and the Accessibility card stay as they are in the target. The panel closes itself after Apply.</li>
+  <li><strong>Font and font size for the search box</strong> (Pro) and <strong>font for the value badge</strong>.</li>
+  <li><strong>Blank values read "(Blank)"</strong> when Hide blank values is off. Until 1.4 the chip had no text.</li>
+  </ul>
+  <h3 class="kind kind-changed">Changed</h3>
+  <ul>
+  <li><strong>Text sizes are in points</strong>, like Power BI's own visuals and the rest of the TCViz collection. The default chip text is 9 pt, the same size as the old 12 px. A size saved in an earlier version is read as points, so it looks about a third larger: lower it to keep the earlier look. Minimum text size is also in points (default 7).</li>
+  <li><strong>Numbers follow the report's language</strong>: the value badge in Number, Currency, Percentage and Compact uses the decimal and thousands separators of the report culture (1.234,5 in Spanish, 1,234.5 in English).</li>
+  <li><strong>The search box shrinks</strong> with a short slicer, together with the chips.</li>
+  <li>The setup guide steps aside while the copy or paste format panel is open.</li>
+  </ul>
   <h2 id="v1.4.0.0">1.4.0.0 <span class="date">2026-11-22</span></h2>
   <h3 class="kind kind-added">Added</h3>
   <ul>

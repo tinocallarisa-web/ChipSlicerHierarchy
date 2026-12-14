@@ -1,6 +1,6 @@
 # Chip Slicer Hierarchy — custom visual de Power BI
 
-**de [TCViz](https://tcviz.com)** · versión **1.4.0.0** · Free + Pro (plan `chipslicer-hierarchy-pro`)
+**de [TCViz](https://tcviz.com)** · versión **1.5.0.0** · Free + Pro (plan `chipslicer-hierarchy-pro`)
 
 Segmentador de chips con hasta tres niveles. Los campos van en un solo pozo (*Categories*)
 y su orden es la jerarquía: clic en un chip para filtrar, flecha para abrir sus hijos.

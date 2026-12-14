@@ -2,6 +2,28 @@
 
 All notable changes to Chip Slicer Hierarchy are documented here.
 
+## [1.5.0.0]
+
+### Added
+
+- **Copy or paste format** (free): Format → Style template → Copy or paste format opens a small panel in the visual.
+  Copy writes the look of this slicer as text; paste it into another Chip Slicer Hierarchy and choose Apply. Colours,
+  fonts, sizes, layout, images, badge, hierarchy and the template travel; selection behaviour (multi-select, force
+  selection, leaf-only, hide blanks, default selection), the badge number format and the Accessibility card stay as
+  they are in the target. The panel closes itself after Apply.
+- **Font and font size for the search box** (Pro) and **font for the value badge**.
+- **Blank values read "(Blank)"** when Hide blank values is off. Until 1.4 the chip had no text.
+
+### Changed
+
+- **Text sizes are in points**, like Power BI's own visuals and the rest of the TCViz collection. The default chip text
+  is 9 pt, the same size as the old 12 px. A size saved in an earlier version is read as points, so it looks about a
+  third larger: lower it to keep the earlier look. Minimum text size is also in points (default 7).
+- **Numbers follow the report's language**: the value badge in Number, Currency, Percentage and Compact uses the
+  decimal and thousands separators of the report culture (1.234,5 in Spanish, 1,234.5 in English).
+- **The search box shrinks** with a short slicer, together with the chips.
+- The setup guide steps aside while the copy or paste format panel is open.
+
 ## [1.4.0.0] - 2026-11-22
 
 ### Added

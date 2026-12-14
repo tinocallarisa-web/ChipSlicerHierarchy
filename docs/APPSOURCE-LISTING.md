@@ -1,4 +1,4 @@
-# Chip Slicer Hierarchy — ficha de AppSource (1.4.0.0, 22-11-2026)
+# Chip Slicer Hierarchy — ficha de AppSource (1.5.0.0)
 
 Texto para pegar en Partner Center → oferta Chip Slicer Hierarchy → Offer listing. **Editar este fichero no cambia la
 oferta:** cada campo hay que pegarlo a mano en la consola.
