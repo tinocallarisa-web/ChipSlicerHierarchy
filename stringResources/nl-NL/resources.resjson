@@ -158,5 +158,6 @@
   "Enum_aurora": "Aurora (Pro)",
   "Enum_terrace": "Terrace (Pro)",
   "Pro_Style": "de collectiestijlen",
-  "Prop_style_copyFormat": "Opmaak kopiëren of plakken"
+  "Prop_style_copyFormat": "Opmaak kopiëren of plakken",
+  "UI_Blank": "(Leeg)"
 }

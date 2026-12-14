@@ -158,5 +158,6 @@
   "Enum_aurora": "Aurora (Pro)",
   "Enum_terrace": "Terrace (Pro)",
   "Pro_Style": "컬렉션 스타일",
-  "Prop_style_copyFormat": "서식 복사 또는 붙여넣기"
+  "Prop_style_copyFormat": "서식 복사 또는 붙여넣기",
+  "UI_Blank": "(비어 있음)"
 }

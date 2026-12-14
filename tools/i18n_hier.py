@@ -7,6 +7,7 @@ from i18n_chip import P as P_CHIP
 
 P = dict(P_CHIP)
 P.update({
+    "Copy or paste format": ["Copiar ou colar formato", "Copier ou coller la mise en forme", "Format kopieren oder einfügen", "Copia o incolla formato", "Opmaak kopiëren of plakken", "Kopiuj lub wklej format", "書式のコピーと貼り付け", "复制或粘贴格式", "서식 복사 또는 붙여넣기", "Copiar o pegar formato"],
     "1 result": ["1 resultado", "1 résultat", "1 Ergebnis", "1 risultato", "1 resultaat", "1 wynik", "1 件", "1 个结果", "결과 1개", "1 resultado"],
     "{0} results": ["{0} resultados", "{0} résultats", "{0} Ergebnisse", "{0} risultati", "{0} resultaten", "Wyniki: {0}", "{0} 件", "{0} 个结果", "결과 {0}개", "{0} resultados"],
     "{0} selected": ["{0} selecionados", "{0} sélectionnés", "{0} ausgewählt", "{0} selezionati", "{0} geselecteerd", "Zaznaczono: {0}", "{0} 件を選択", "已选 {0} 项", "{0}개 선택됨", "{0} seleccionados"],

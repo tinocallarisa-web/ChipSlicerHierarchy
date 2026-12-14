@@ -158,5 +158,6 @@
   "Enum_aurora": "Aurora (Pro)",
   "Enum_terrace": "Terrace (Pro)",
   "Pro_Style": "系列样式",
-  "Prop_style_copyFormat": "复制或粘贴格式"
+  "Prop_style_copyFormat": "复制或粘贴格式",
+  "UI_Blank": "(空白)"
 }

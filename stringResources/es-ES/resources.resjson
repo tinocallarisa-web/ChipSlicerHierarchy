@@ -158,5 +158,6 @@
   "Enum_aurora": "Aurora (Pro)",
   "Enum_terrace": "Terrace (Pro)",
   "Pro_Style": "los estilos de la colección",
-  "Prop_style_copyFormat": "Copiar o pegar formato"
+  "Prop_style_copyFormat": "Copiar o pegar formato",
+  "UI_Blank": "(En blanco)"
 }

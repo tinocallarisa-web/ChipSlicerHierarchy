@@ -158,5 +158,6 @@
   "Enum_aurora": "Aurora (Pro)",
   "Enum_terrace": "Terrace (Pro)",
   "Pro_Style": "コレクションのスタイル",
-  "Prop_style_copyFormat": "書式のコピーと貼り付け"
+  "Prop_style_copyFormat": "書式のコピーと貼り付け",
+  "UI_Blank": "(空白)"
 }

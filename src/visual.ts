@@ -649,6 +649,7 @@ export class Visual implements IVisual {
     private fsz(pt: number): number {
         const min = ptToPx(Math.min(24, Math.max(6, Number(this.settings?.accessibilityCard?.minTextSize?.value) || 7)));
         const v = Number(pt) > 0 ? ptToPx(Number(pt)) : min;
+        if (this.escala >= 1) return Math.max(min, v);
         return Math.max(min, Math.min(v, Math.max(8, Math.round(v * this.escala * 2) / 2)));
     }
 
@@ -1379,7 +1380,7 @@ export class Visual implements IVisual {
         input.setAttribute("data-o", "search");
         input.value = this.searchQuery;
         input.style.cssText = `
-            width:100%; padding:6px 28px 6px 10px; border-radius:6px; box-sizing:border-box;
+            width:100%; padding:${Math.max(2, Math.round(6 * this.escala))}px 28px ${Math.max(2, Math.round(6 * this.escala))}px 10px; border-radius:6px; box-sizing:border-box;
             border:1px solid ${this.hc ? this.hc.fg : (ss.searchBorder.value?.value ?? "#D1D5DB")};
             background:${this.hc ? this.hc.bg : (ss.searchBg.value?.value ?? "#FFFFFF")};
             color:${this.hc ? this.hc.fg : (ss.searchText.value?.value ?? "#374151")};
@@ -1659,8 +1660,10 @@ export class Visual implements IVisual {
         const imgPos = (is?.imagePosition?.value as any)?.value ?? "left";
         const lbl = document.createElement("span");
         lbl.className = "csh-lbl";
-        if (resaltar) lbl.appendChild(this.etiquetaConCoincidencia(node.value, resaltar));
-        else lbl.textContent = node.value;
+        // 1.5: un valor vacío (con "Hide blank values" apagado) se lee "(Blank)", como en el segmentador nativo.
+        const texto = node.value === "" ? this.t("UI_Blank", "(Blank)") : node.value;
+        if (resaltar) lbl.appendChild(this.etiquetaConCoincidencia(texto, resaltar));
+        else lbl.textContent = texto;
         if (node.imageUrl && isSafeImageUrl(node.imageUrl)) {
             const img = document.createElement("img");
             img.src = node.imageUrl; // safe: validated as data:image/* URI
@@ -2033,6 +2036,8 @@ export class Visual implements IVisual {
      */
     private renderGuide(isHC: boolean): void {
         if (!this.editando || this.formatMode || !this.settings.styleCard.guide.value || !this.interactionsAllowed()) return;
+        // 1.5: con el panel de copiar/pegar formato abierto, la guía se aparta (taparía sus botones).
+        if (this.settings.styleCard.copyFormat.value) return;
         const vp = this.lastViewport;
         if (!vp || vp.width < 320 || vp.height < 170) return;
         if (this.popupOn() && !this.popupOpen) return;
