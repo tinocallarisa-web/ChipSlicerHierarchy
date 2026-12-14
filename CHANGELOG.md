@@ -2,7 +2,7 @@
 
 All notable changes to Chip Slicer Hierarchy are documented here.
 
-## [1.5.0.0]
+## [1.5.0.0] - 2026-12-14
 
 ### Added
 
